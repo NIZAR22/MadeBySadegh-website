@@ -106,6 +106,68 @@ export function whyChooseUs (site) {
 }
 
 /**
+ * Fixed wording in the components that a site can override with the
+ * optional ui.text map (site-config.js), e.g. to speak in the first person
+ * ("Call Me") instead of the template's "we/us". Each component passes its
+ * own original wording as the fallback, so a missing map, or a missing
+ * entry, renders exactly as before.
+ *
+ * An entry set to '' hides that bit of text where the component allows it
+ * (hints and small lines); headings and labels ignore '' and keep the
+ * fallback, so a typo can never leave an empty heading or button.
+ *
+ * {phone}, {business} and {owner} are replaced with the config's values.
+ *
+ * @param {object} site
+ * @param {string} key - e.g. 'contact.title'
+ * @param {string} fallback - the template's original wording
+ * @param {{ allowEmpty?: boolean }} [options]
+ * @returns {string}
+ */
+export function uiText (site, key, fallback, { allowEmpty = false } = {}) {
+  const map = (site.ui && site.ui.text) || {}
+  const value = map[key]
+  let text = fallback
+  if (typeof value === 'string' && (value !== '' || allowEmpty)) text = value
+  return text
+    .replace(/\{phone\}/g, site.phoneDisplay || '')
+    .replace(/\{business\}/g, site.businessName || '')
+    .replace(/\{owner\}/g, site.ownerName || '')
+}
+
+/**
+ * Page sections below the hero, in the template's order. The names are the
+ * ones the optional layout.sectionOrder key uses.
+ *   why  "Why choose" points. In the default order they're part of the
+ *        services section; listing 'why' gives them a section of their own
+ *        at that position instead.
+ */
+export const DEFAULT_SECTION_ORDER = ['services', 'serviceArea', 'gallery', 'about', 'reviews', 'facebookFeed', 'quoteForm', 'contact']
+const KNOWN_SECTIONS = [...DEFAULT_SECTION_ORDER, 'why']
+
+/**
+ * The order of the sections below the hero. Without layout.sectionOrder:
+ * the template order. With it: the listed sections first, in that order
+ * (unknown names and repeats are ignored), then any section left out, in
+ * template order, so switching a module on later can't make it vanish.
+ * Whether each section actually shows is still decided by the modules.
+ * @param {object} site
+ * @returns {{ order: string[], custom: boolean }}
+ */
+export function sectionOrder (site) {
+  const wanted = site.layout && Array.isArray(site.layout.sectionOrder) ? site.layout.sectionOrder : null
+  if (!wanted) return { order: [...DEFAULT_SECTION_ORDER], custom: false }
+  const order = []
+  wanted.forEach(name => {
+    if (KNOWN_SECTIONS.includes(name) && !order.includes(name)) order.push(name)
+  })
+  DEFAULT_SECTION_ORDER.forEach(name => {
+    if (!order.includes(name)) order.push(name)
+  })
+  return { order, custom: true }
+}
+
+/**
  * Whether the gallery has something to show
  * @param {object} site
  * @returns {boolean}

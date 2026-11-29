@@ -6,12 +6,26 @@ export default {
   name: 'ServicesSection',
 
   props: {
-    site: { type: Object, default: () => SITE }
+    site: { type: Object, default: () => SITE },
+    // App.vue passes false when layout.sectionOrder gives the "why choose"
+    // points a section of their own (WhyChooseSection); default: shown here
+    showWhy: { type: Boolean, default: true }
   },
 
   computed: {
     groups () {
       return this.site.serviceGroups || []
+    },
+    // Optional services.hideSingleGroupTitle: with exactly one group its
+    // <h3> only repeats the section title, so it can be left out. The
+    // service names then move up from <h4> to <h3>, so the heading outline
+    // never skips a level. Missing, false, or two or more groups: every
+    // group keeps its title, as before.
+    groupTitleShown () {
+      return !((this.site.services || {}).hideSingleGroupTitle === true && this.groups.length === 1)
+    },
+    serviceNameTag () {
+      return this.groupTitleShown ? 'h4' : 'h3'
     },
     // Hidden when empty or still unfinished, so a half-written note never shows
     footnote () {
@@ -137,12 +151,12 @@ export default {
       <p class="section-lead">What {{ site.businessName }} can help you with</p>
 
       <div v-for="(group, groupIndex) in groups" :key="groupIndex" class="group">
-        <h3 class="group__title">{{ group.title }}</h3>
+        <h3 v-if="groupTitleShown" class="group__title">{{ group.title }}</h3>
         <ul class="grid" :style="gridStyle">
           <li v-for="(item, index) in group.items" :key="index" class="card service">
             <span :class="['service__icon', 'mdi', item.icon]" aria-hidden="true"></span>
             <div>
-              <h4 class="service__name">{{ item.name }}</h4>
+              <component :is="serviceNameTag" class="service__name">{{ item.name }}</component>
               <p class="service__description">{{ item.description }}</p>
             </div>
           </li>
@@ -151,7 +165,7 @@ export default {
 
       <p v-if="footnote" class="footnote">{{ footnote }}</p>
 
-      <div v-if="reasons.length" class="why">
+      <div v-if="showWhy && reasons.length" class="why">
         <h3 class="why__title">Why Choose {{ site.businessName }}</h3>
         <ul class="grid" style="--min: 220px; list-style: none; padding: 0; margin: 0;">
           <li v-for="(reason, index) in reasons" :key="index" class="reason">

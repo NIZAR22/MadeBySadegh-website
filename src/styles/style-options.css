@@ -1,0 +1,434 @@
+/*
+  Optional looks, switched on per site in site-config.js (theme.*).
+
+  App.vue puts one class on the page root for each switch that is set:
+    theme.buttonStyle: 'ink'       .buttons--ink
+    theme.cardStyle: 'ink'         .cards--ink
+    theme.focusRing: 'contrast'    .focus--contrast
+    theme.typeScale: 'readable'    .type--readable
+    theme.headingOrnament: 'sparkle' .ornament--sparkle
+
+  Every rule below starts with one of those classes, so a site that sets
+  none of them renders exactly as before. Colours come from the theme
+  variables (contrast-checked by check-site.ps1), never hex values, except
+  the fixed status colours of the form notices, which the template also
+  hard-codes.
+
+  Specificity: each rule starts with .v-application plus the switch class,
+  which outranks the components' scoped rules (one class plus a data
+  attribute), so no !important is needed except where the template itself
+  uses one.
+*/
+
+/* ===================================================================== */
+/* theme.buttonStyle: 'ink'                                               */
+/* A sticker-like button: pill shape, 3px outline and a hard offset        */
+/* shadow in the primary colour, label in the heading font.               */
+/* ===================================================================== */
+
+.v-application.buttons--ink .btn {
+  border: 3px solid var(--color-primary);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight, 700);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* The large size keeps its height and padding; the heading font stays at
+   16px, its upper end of comfortable reading (DESIGN.md: 14-16px) */
+.v-application.buttons--ink .btn--lg {
+  font-size: 1rem;
+}
+
+/* Narrow phones: a long label such as "Call or text (407) 873-8425" must
+   stay on one line in a full-width button, so the heading font steps down
+   to 15px with tighter spacing and padding */
+@media (max-width: 420px) {
+  .v-application.buttons--ink .btn--lg {
+    padding-left: 14px;
+    padding-right: 14px;
+    font-size: 0.9375rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Pressed: the button moves into its shadow. Same for keyboard focus, which
+   also gets the ring from focus--contrast or the template's own ring. */
+.v-application.buttons--ink .btn:hover,
+.v-application.buttons--ink .btn:focus-visible {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--color-primary);
+}
+
+/* Outline buttons get a solid surface fill, so the shadow reads as a shadow
+   rather than a second outline */
+.v-application.buttons--ink .btn--outline {
+  background-color: var(--color-surface);
+}
+
+/* On dark backgrounds the outline and shadow switch to the light text
+   colour: primary on primary would vanish */
+.v-application.buttons--ink .btn--outline-light {
+  border-color: var(--color-on-primary);
+  box-shadow: 4px 4px 0 var(--color-on-primary);
+}
+
+.v-application.buttons--ink .btn--outline-light:hover,
+.v-application.buttons--ink .btn--outline-light:focus-visible {
+  box-shadow: 2px 2px 0 var(--color-on-primary);
+}
+
+/* Disabled and "coming soon" buttons don't look pressable */
+.v-application.buttons--ink .btn[disabled],
+.v-application.buttons--ink .btn[disabled]:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.v-application.buttons--ink .btn--waiting,
+.v-application.buttons--ink .btn--waiting[disabled] {
+  border: 3px dashed var(--color-muted);
+}
+
+/* The desktop menu's "Start a project" link (nav__cta) as a compact accent
+   button, so the main action stands out from the plain menu links. It sits
+   on the primary-colour header, so its outline and shadow use onPrimary. */
+.v-application.buttons--ink .nav a.nav__cta {
+  margin-left: 8px;
+  padding: 0 16px;
+  border: 3px solid var(--color-on-primary);
+  border-radius: 999px;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent) !important;
+  box-shadow: 3px 3px 0 var(--color-on-primary);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.v-application.buttons--ink .nav a.nav__cta:hover,
+.v-application.buttons--ink .nav a.nav__cta:focus-visible,
+.v-application.buttons--ink .nav a.nav__cta[aria-current='location'] {
+  background-color: var(--color-accent);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-application.buttons--ink .btn:hover,
+  .v-application.buttons--ink .btn:focus-visible,
+  .v-application.buttons--ink .nav a.nav__cta:hover,
+  .v-application.buttons--ink .nav a.nav__cta:focus-visible,
+  .v-application.buttons--ink .nav a.nav__cta[aria-current='location'] {
+    transform: none;
+  }
+}
+
+/* ===================================================================== */
+/* theme.cardStyle: 'ink'                                                 */
+/* Cards with a 2px outline and a 6px hard offset shadow; no one-sided     */
+/* accent stripes anywhere.                                              */
+/* ===================================================================== */
+
+.v-application.cards--ink {
+  --radius: 12px;
+}
+
+.v-application.cards--ink .card,
+.v-application.cards--ink .contact-card {
+  border: 2px solid var(--color-primary);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--color-primary);
+}
+
+/* The project form card: no thick accent edge on top, just the card outline */
+.v-application.cards--ink .form-card {
+  border-top: 2px solid var(--color-primary);
+}
+
+/* Services footnote: a full outline instead of the left accent bar */
+.v-application.cards--ink .footnote {
+  border: 2px solid var(--color-primary);
+  border-radius: 12px;
+}
+
+/* Form notices: a full border in the status colour instead of a left stripe */
+.v-application.cards--ink .notice--error {
+  border: 2px solid #B3261E;
+}
+
+.v-application.cards--ink .notice--success {
+  border: 2px solid #2E7D32;
+}
+
+.v-application.cards--ink .notice--info {
+  border: 2px solid var(--color-primary);
+}
+
+/* About photo frame, like a card */
+.v-application.cards--ink .about__photo {
+  border: 2px solid var(--color-primary);
+  box-shadow: 6px 6px 0 var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+/* Town pills: outlined like the chips, and 44px tall */
+.v-application.cards--ink .town {
+  min-height: 44px;
+  border: 2px solid var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+/* The 6px shadow stays inside the container's 16px side gutter, so it never
+   causes sideways scrolling (checked at 390px in Step 6) */
+
+/* ===================================================================== */
+/* theme.focusRing: 'contrast'                                            */
+/* One plain ring in the text colour on light backgrounds and in onPrimary */
+/* on primary-colour areas, so it always contrasts with what's behind it. */
+/* ===================================================================== */
+
+.v-application.focus--contrast :focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.v-application.focus--contrast .site-header :focus-visible,
+.v-application.focus--contrast .footer :focus-visible,
+.v-application.focus--contrast .drawer__head :focus-visible {
+  outline-color: var(--color-on-primary);
+}
+
+.v-application.focus--contrast .v-input--selection-controls__input:has(input:focus-visible) {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.v-application.focus--contrast .notice:focus {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+/* Form fields keep the field border as their focus sign (theme.css); the
+   ring above must not draw a second box inside them */
+.v-application.focus--contrast .v-text-field input:focus-visible,
+.v-application.focus--contrast .v-text-field textarea:focus-visible {
+  outline: none;
+}
+
+/* ===================================================================== */
+/* theme.typeScale: 'readable'                                            */
+/* Body text 17px or larger (line height 1.6, lines up to ~70 characters); */
+/* the heading font for headings, card names, buttons and short labels,   */
+/* never below 14px.                                                      */
+/* ===================================================================== */
+
+.v-application.type--readable {
+  font-size: 1.0625rem;
+}
+
+/* Hero headline: 36px on phones up to 56px on wide screens */
+.v-application.type--readable .hero .hero__title {
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.v-application.type--readable .hero .hero__sub {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  max-width: 60ch;
+}
+
+.v-application.type--readable .section-title {
+  font-size: clamp(1.75rem, 1.25rem + 2vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.v-application.type--readable .section-lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  max-width: 60ch;
+}
+
+/* Card names and point titles: short, so in the heading font */
+.v-application.type--readable .service__name,
+.v-application.type--readable .reason__title {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight, 700);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+/* Portfolio titles can be a whole phrase ("Concept site for a ..."), too
+   long for an all-caps display face: they stay in the body font, larger */
+.v-application.type--readable .link-card__title {
+  font-size: 1.1875rem;
+  line-height: 1.35;
+}
+
+/* Reading width for running text */
+.v-application.type--readable .about__text p,
+.v-application.type--readable .footnote,
+.v-application.type--readable .base {
+  max-width: 70ch;
+}
+
+.v-application.type--readable .footnote,
+.v-application.type--readable .base {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Small print up to body size */
+.v-application.type--readable .privacy,
+.v-application.type--readable .contact-card__sms,
+.v-application.type--readable .category,
+.v-application.type--readable .footer__bottom,
+.v-application.type--readable .form-card .v-messages__message,
+.v-application.type--readable .v-text-field .v-label,
+.v-application.type--readable .v-radio .v-label,
+.v-application.type--readable .form-card .v-counter,
+.v-application.type--readable .v-input--radio-group legend.v-label {
+  font-size: 1.0625rem;
+}
+
+.v-application.type--readable .form-card .v-messages {
+  min-height: 24px;
+}
+
+/* Menu labels, the header tagline and chips: short labels in the heading
+   font at 14px */
+.v-application.type--readable .nav a,
+.v-application.type--readable .site-header--stacked .nav a {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight, 700);
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+}
+
+.v-application.type--readable .nav a[aria-current='location'] {
+  font-weight: var(--font-heading-weight, 700);
+}
+
+.v-application.type--readable .brand__tagline,
+.v-application.type--readable .drawer__tagline {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight, 700);
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+}
+
+.v-application.type--readable .chip {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight, 700);
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+}
+
+/* ===================================================================== */
+/* theme.headingOrnament: 'sparkle'                                       */
+/* A small four-point sparkle before each section title, in the           */
+/* decorative colour. Masked shape, so the colour comes from the theme.   */
+/* ===================================================================== */
+
+.v-application.ornament--sparkle .section-title::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.35em;
+  vertical-align: 0.05em;
+  background-color: var(--color-decor, var(--color-accent));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ===================================================================== */
+/* Depth and corners that go with the ink look (cardStyle / buttonStyle) */
+/* ===================================================================== */
+
+/* cardStyle 'ink': no soft shadows anywhere. The sticky header separates
+   from the page with a flat decorative edge instead of a blurred shadow. */
+.v-application.cards--ink .site-header {
+  box-shadow: none;
+  border-bottom: 3px solid var(--color-decor, var(--color-accent));
+}
+
+/* Menu links 6px, form fields 8px (DESIGN.md radius table) */
+.v-application.cards--ink .nav a {
+  border-radius: 6px;
+}
+
+.v-application.cards--ink .v-text-field--outlined > .v-input__control > .v-input__slot,
+.v-application.cards--ink .v-text-field--outlined fieldset {
+  border-radius: 8px;
+}
+
+/* buttonStyle 'ink': the floating call button gets the same sticker
+   treatment as the other buttons (onPrimary outline so it shows against the
+   navy fill, hard navy shadow), and no blurred glow or pulsing ring */
+.v-application.buttons--ink .fab-call {
+  border: 3px solid var(--color-on-primary);
+  box-shadow: 4px 4px 0 var(--color-primary);
+  animation: none;
+}
+
+/* typeScale 'readable': the last few sizes onto the DESIGN.md ramp */
+.v-application.type--readable .brand__name,
+.v-application.type--readable .contact-card h3,
+.v-application.type--readable .footer__name {
+  font-size: 1.25rem;
+}
+
+.v-application.type--readable .about__text p,
+.v-application.type--readable .footer__trust {
+  font-size: 1.0625rem;
+}
+
+/* cardStyle 'ink': no one-sided stripes. The phone menu's current item
+   gets a full tinted background and an underline instead of a left bar. */
+.v-application.cards--ink .drawer__nav a[aria-current='location'] {
+  box-shadow: inset 0 -3px 0 var(--color-decor-alt, var(--color-primary));
+}
+
+/* About badges as pills, like every other label */
+.v-application.cards--ink .badge {
+  border-radius: 999px;
+}
+
+/* buttonStyle 'ink': "Visit site" is a tertiary action, so navy fill
+   (DESIGN.md button-navy), not the paper secondary style */
+.v-application.buttons--ink .link-card__visit {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* Call and Text side by side in the narrow drawer: one line each */
+.v-application.buttons--ink .drawer__call--pair .btn {
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* typeScale 'readable': space between the clock icon and "Hours:" */
+.v-application.type--readable .hours .mdi {
+  margin-right: 6px;
+}
+
+/* typeScale 'readable': on phones the radio group's question takes its own
+   line, so the first choice ("Call") never reads as part of it */
+@media (max-width: 600px) {
+  .v-application.type--readable .v-input--radio-group--row .v-input--radio-group__input {
+    flex-wrap: wrap;
+  }
+
+  .v-application.type--readable .v-input--radio-group--row legend.v-label {
+    flex: 0 0 100%;
+    margin-bottom: 4px;
+  }
+}

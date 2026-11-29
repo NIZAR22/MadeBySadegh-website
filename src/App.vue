@@ -6,8 +6,38 @@ import ServiceAreaSection from './components/ServiceAreaSection.vue'
 import AboutSection from './components/AboutSection.vue'
 import ReviewsSection from './components/ReviewsSection.vue'
 import ContactSection from './components/ContactSection.vue'
+import WhyChooseSection from './components/WhyChooseSection.vue'
 import SiteFooter from './components/SiteFooter.vue'
-import { moduleOn, navItems, galleryOn, facebookFeedOn, asset, previewBadgeOn } from './utils/site'
+import { moduleOn, navItems, galleryOn, facebookFeedOn, asset, previewBadgeOn, uiText, sectionOrder, smsLink, whyChooseUs } from './utils/site'
+import { coversText } from './utils/overlap'
+
+// Component and on/off test for each name layout.sectionOrder can use
+const SECTION_COMPONENTS = {
+  services: 'ServicesSection',
+  serviceArea: 'ServiceAreaSection',
+  gallery: 'GallerySection',
+  why: 'WhyChooseSection',
+  about: 'AboutSection',
+  reviews: 'ReviewsSection',
+  facebookFeed: 'FacebookFeed',
+  quoteForm: 'QuoteForm',
+  contact: 'ContactSection'
+}
+
+// Floating call button: 64px, 16px from the right and bottom edges (see .fab-call)
+const FAB_SIZE = 64
+const FAB_GAP = 16
+
+// Optional theme style switches (site-config.js theme.*) and the class each
+// one puts on the page root. Missing or any other value: no class, so the
+// template's look is unchanged. The styles live in src/styles/style-options.css.
+const THEME_SWITCHES = [
+  { key: 'buttonStyle', value: 'ink', className: 'buttons--ink' },
+  { key: 'cardStyle', value: 'ink', className: 'cards--ink' },
+  { key: 'focusRing', value: 'contrast', className: 'focus--contrast' },
+  { key: 'typeScale', value: 'readable', className: 'type--readable' },
+  { key: 'headingOrnament', value: 'sparkle', className: 'ornament--sparkle' }
+]
 
 // Below this width the header shows the menu button instead of the row of
 // links. Matches the `@media (min-width: 768px)` rules in the styles below.
@@ -38,6 +68,7 @@ export default {
     FacebookFeed: () => import(/* webpackChunkName: "facebook" */ './components/FacebookFeed.vue'),
     QuoteForm: () => import(/* webpackChunkName: "quote-form" */ './components/QuoteForm.vue'),
     ContactSection,
+    WhyChooseSection,
     SiteFooter
   },
 
@@ -50,6 +81,9 @@ export default {
   data: () => ({
     // Phone/tablet menu drawer open or closed
     menuOpen: false,
+    // True while the floating call button would sit on top of text (see
+    // checkFabOverlap); the button then steps aside until the text scrolls past
+    fabOverText: false,
     // Section currently on screen: underlines its menu entry and decides
     // whether the floating call button shows. Starts on the hero (Home).
     activeSection: 'top',
@@ -75,20 +109,59 @@ export default {
         reviews: moduleOn(this.site, 'reviews') && (this.site.reviews || []).length > 0,
         facebookFeed: facebookFeedOn(this.site),
         quoteForm: moduleOn(this.site, 'quoteForm'),
-        contact: moduleOn(this.site, 'contact')
+        contact: moduleOn(this.site, 'contact'),
+        // Only as a section of its own (layout.sectionOrder lists 'why');
+        // otherwise the points stay inside the services section
+        why: moduleOn(this.site, 'services') && whyChooseUs(this.site).length > 0
       }
+    },
+    /**
+     * Sections below the hero, in page order, with the component and the
+     * props each gets. Without layout.sectionOrder this is the template's
+     * fixed order with no extra classes, so the page renders as before.
+     * With it, the sections follow that order and alternate between the
+     * page and surface backgrounds by position (section--plain /
+     * section--surface), since a fixed background per section would
+     * otherwise put two of the same colour next to each other.
+     * @returns {Array<{ name: string, component: string, props: object, className: string }>}
+     */
+    sections () {
+      const { order, custom } = sectionOrder(this.site)
+      const whyOwnSection = custom && order.includes('why')
+      const visible = order.filter(name => (name === 'why' ? whyOwnSection : true) && this.show[name])
+      return visible.map((name, index) => ({
+        name,
+        component: SECTION_COMPONENTS[name],
+        props: name === 'services' ? { site: this.site, showWhy: !whyOwnSection } : { site: this.site },
+        className: custom ? (index % 2 === 0 ? 'section--surface' : 'section--plain') : ''
+      }))
+    },
+    // Classes for the optional theme switches (see THEME_SWITCHES)
+    themeClasses () {
+      const theme = this.site.theme || {}
+      return THEME_SWITCHES.filter(({ key, value }) => theme[key] === value).map(({ className }) => className)
     },
     logoSrc () {
       return asset(this.site.logo && this.site.logo.src)
     },
-    // Screen-reader name for the icon-only floating button
+    // Screen-reader name for the icon-only floating button (ui.text
+    // 'fab.callLabel' can reword it, e.g. "Call Sadegh at {phone}")
     callLabel () {
-      return `Call us at ${this.site.phoneDisplay}`
+      return uiText(this.site, 'fab.callLabel', 'Call us at {phone}')
     },
-    // Hidden over the quote and contact sections (see NO_FLOATING_CALL) and
-    // while the drawer, which has its own Call Now button, is open
+    // Optional menu.textButton: a Text button beside Call Now in the drawer,
+    // for businesses that take texts. Needs smsHref; missing: Call Now only.
+    drawerSmsHref () {
+      return this.site.menu && this.site.menu.textButton === true ? smsLink(this.site) : ''
+    },
+    drawerTextLabel () {
+      return uiText(this.site, 'menu.textLabel', 'Text')
+    },
+    // Hidden over the quote and contact sections (see NO_FLOATING_CALL),
+    // while the drawer, which has its own Call Now button, is open, and while
+    // it would cover text (fabOverText)
     showFloatingCall () {
-      return !this.menuOpen && !NO_FLOATING_CALL.includes(this.activeSection)
+      return !this.menuOpen && !this.fabOverText && !NO_FLOATING_CALL.includes(this.activeSection)
     },
     // Optional "Preview" ribbon: preview builds with showPreviewBadge only
     showPreviewBadge () {
@@ -131,13 +204,24 @@ export default {
       this.$nextTick(() => this.observeSections())
     }
 
+    // The floating call button steps aside while text is underneath it:
+    // re-checked once per frame at most while scrolling or resizing
+    window.addEventListener('scroll', this.scheduleFabCheck, { passive: true })
+    this.$nextTick(() => this.scheduleFabCheck())
+
     // Re-check whether the desktop menu fits whenever the window changes
     // size, and once the web fonts have loaded (they change text widths)
     window.addEventListener('resize', this.onResize)
     this.$nextTick(() => this.checkNavFit())
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => this.checkNavFit())
+      document.fonts.ready.then(() => {
+        this.checkNavFit()
+        // Web fonts move text, so the floating call button looks again
+        this.scheduleFabCheck()
+      })
     }
+    // ...and once images (which push text down) have loaded
+    window.addEventListener('load', this.scheduleFabCheck)
   },
 
   updated () {
@@ -148,6 +232,9 @@ export default {
   beforeDestroy () {
     if (this.sectionObserver) this.sectionObserver.disconnect()
     window.removeEventListener('resize', this.onResize)
+    window.removeEventListener('scroll', this.scheduleFabCheck)
+    window.removeEventListener('load', this.scheduleFabCheck)
+    if (this.fabFrame) cancelAnimationFrame(this.fabFrame)
     document.removeEventListener('keydown', this.onKeydown)
     document.body.style.overflow = ''
   },
@@ -192,7 +279,38 @@ export default {
       this.navMode = 'collapsed'
     },
 
+    /**
+     * Runs checkFabOverlap on the next animation frame, once, however many
+     * scroll events arrive before it
+     */
+    scheduleFabCheck () {
+      if (this.fabFrame || typeof requestAnimationFrame !== 'function') return
+      this.fabFrame = requestAnimationFrame(() => {
+        this.fabFrame = 0
+        this.checkFabOverlap()
+      })
+    },
+
+    /**
+     * Whether the floating call button's spot (bottom-right corner, worked
+     * out from its fixed position, so it can be tested while the button is
+     * hidden) has text underneath. It then hides until the text scrolls by,
+     * so it never covers a heading or a line someone is reading.
+     */
+    checkFabOverlap () {
+      const width = document.documentElement.clientWidth || window.innerWidth
+      const height = window.innerHeight
+      const rect = {
+        left: width - FAB_GAP - FAB_SIZE,
+        right: width - FAB_GAP,
+        top: height - FAB_GAP - FAB_SIZE,
+        bottom: height - FAB_GAP
+      }
+      this.fabOverText = coversText(rect, { ignore: this.$refs.fab || null })
+    },
+
     async onResize () {
+      this.scheduleFabCheck()
       await this.checkNavFit()
       // Growing the window to desktop width closes the drawer: its button
       // has disappeared, so nothing on screen could close it otherwise
@@ -305,7 +423,7 @@ export default {
 .brand__name {
   font-family: var(--font-heading);
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: var(--font-heading-weight, 700);
   line-height: 1.15;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -383,10 +501,12 @@ export default {
   background-color: rgba(255, 255, 255, 0.12);
 }
 
-/* Current section: bold plus an accent underline, so it isn't shown by colour alone */
+/* Current section: bold plus an accent underline, so it isn't shown by colour
+   alone. theme.decorative (optional) recolours the underline; unset, it's the
+   accent as before. */
 .nav a[aria-current='location'] {
   font-weight: 800;
-  box-shadow: inset 0 -3px 0 var(--color-accent);
+  box-shadow: inset 0 -3px 0 var(--color-decor, var(--color-accent));
 }
 
 /* Wide enough: show the menu, hide the menu button */
@@ -487,7 +607,7 @@ export default {
 .drawer__name {
   font-family: var(--font-heading);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: var(--font-heading-weight, 700);
   line-height: 1.2;
   margin: 0;
   text-transform: uppercase;
@@ -551,6 +671,19 @@ export default {
 
 .drawer__call {
   padding: 16px;
+}
+
+/* Call and Text side by side (menu.textButton), equal widths */
+.drawer__call--pair {
+  display: flex;
+  gap: 8px;
+}
+
+.drawer__call--pair .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 12px;
+  padding-right: 12px;
 }
 
 /* Dims the page behind the open drawer; tapping it closes the drawer */
@@ -635,7 +768,7 @@ export default {
     v-app is required by Vuetify (theme and form components). The page itself
     is plain HTML so it stays light and keyboard-friendly.
   -->
-  <v-app>
+  <v-app :class="themeClasses">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header :class="['site-header', `site-header--${navMode}`]">
@@ -674,6 +807,7 @@ export default {
             v-for="item in nav"
             :key="item.id"
             :href="`#${item.id}`"
+            :class="{ 'nav__cta': item.id === 'quote' }"
             :aria-current="activeSection === item.id ? 'location' : null"
           >
             <span :class="['mdi', item.icon]" aria-hidden="true"></span>
@@ -722,31 +856,39 @@ export default {
         </a>
       </nav>
 
-      <div class="drawer__call">
+      <div :class="['drawer__call', { 'drawer__call--pair': drawerSmsHref }]">
         <a class="btn btn--primary btn--lg btn--block" :href="site.phoneHref">
           <span class="mdi mdi-phone" aria-hidden="true"></span>
           Call Now
+        </a>
+        <!-- Optional (menu.textButton): texting is as quick as calling -->
+        <a v-if="drawerSmsHref" class="btn btn--outline btn--lg btn--block drawer__text" :href="drawerSmsHref">
+          <span class="mdi mdi-message-text-outline" aria-hidden="true"></span>
+          {{ drawerTextLabel }}
         </a>
       </div>
     </div>
 
     <main id="main" tabindex="-1">
       <HeroSection id="top" :site="site" />
-      <ServicesSection v-if="show.services" :site="site" />
-      <ServiceAreaSection v-if="show.serviceArea" :site="site" />
-      <GallerySection v-if="show.gallery" :site="site" />
-      <AboutSection v-if="show.about" :site="site" />
-      <ReviewsSection v-if="show.reviews" :site="site" />
-      <FacebookFeed v-if="show.facebookFeed" :site="site" />
-      <QuoteForm v-if="show.quoteForm" :site="site" />
-      <ContactSection v-if="show.contact" :site="site" />
+      <!-- Page order from sections (the template's order unless
+           layout.sectionOrder says otherwise) -->
+      <component
+        :is="section.component"
+        v-for="section in sections"
+        :key="section.name"
+        v-bind="section.props"
+        :class="section.className"
+      />
     </main>
 
     <SiteFooter :site="site" />
 
-    <!-- Round floating call button, bottom-right (hidden over the quote and contact sections) -->
+    <!-- Round floating call button, bottom-right (hidden over the quote and
+         contact sections, and while text is underneath it) -->
     <a
       v-show="showFloatingCall"
+      ref="fab"
       class="fab-call"
       :href="site.phoneHref"
       :aria-label="callLabel"

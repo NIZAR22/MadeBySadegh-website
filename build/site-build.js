@@ -135,9 +135,21 @@ const FONT_RE = /^[A-Za-z0-9 ]+$/
 const THEME_KEYS = ['primary', 'onPrimary', 'accent', 'onAccent', 'accentText',
   'background', 'surface', 'text', 'muted']
 
+// Optional theme colours (decorative only, never text): checked only when set
+const OPTIONAL_THEME_COLOURS = ['decorative', 'decorativeAlt']
+// A font fallback list: family names, commas, spaces, quotes and hyphens only,
+// so a typo can't break out of the CSS declaration
+const FALLBACK_RE = /^[A-Za-z0-9 ,'"-]+$/
+
+// Template defaults, used whenever the optional theme keys are missing
+const DEFAULT_HEADING_FALLBACK = "'Arial Narrow', Arial, sans-serif"
+const DEFAULT_BODY_FALLBACK = "system-ui, -apple-system, 'Segoe UI', Arial, sans-serif"
+
 /**
  * Validates site.theme and throws a readable error for a bad value, so a
- * mistyped colour fails the build instead of producing an unstyled page
+ * mistyped colour fails the build instead of producing an unstyled page.
+ * The optional keys (accentFont, headingWeight, fontFallbacks, decorative,
+ * decorativeAlt) are only checked when they're set.
  * @param {object} theme
  */
 function validateTheme (theme) {
@@ -154,18 +166,45 @@ function validateTheme (theme) {
       throw new Error(`site-config.js: theme.${key} must be a Google Fonts family name (got "${theme[key]}").`)
     }
   })
+  if (theme.accentFont !== undefined && !FONT_RE.test(theme.accentFont || '')) {
+    throw new Error(`site-config.js: theme.accentFont must be a Google Fonts family name (got "${theme.accentFont}").`)
+  }
+  if (theme.headingWeight !== undefined &&
+      !(Number.isInteger(theme.headingWeight) && theme.headingWeight >= 100 && theme.headingWeight <= 900 && theme.headingWeight % 100 === 0)) {
+    throw new Error(`site-config.js: theme.headingWeight must be 100, 200 ... 900 (got "${theme.headingWeight}").`)
+  }
+  OPTIONAL_THEME_COLOURS.forEach(key => {
+    if (theme[key] !== undefined && !HEX_RE.test(theme[key] || '')) {
+      throw new Error(`site-config.js: theme.${key} must be a hex colour like #1F2328 (got "${theme[key]}").`)
+    }
+  })
+  const fallbacks = theme.fontFallbacks || {}
+  ;['heading', 'body'].forEach(key => {
+    if (fallbacks[key] !== undefined && !FALLBACK_RE.test(fallbacks[key] || '')) {
+      throw new Error(`site-config.js: theme.fontFallbacks.${key} must be a list of font names like "Impact, sans-serif" (got "${fallbacks[key]}").`)
+    }
+  })
 }
 
 /**
  * CSS custom properties for the page <head>. Inlined at build time so the
  * very first paint already uses the client's colours and fonts: no flash of
  * the template defaults, and no extra request.
+ *
+ * Optional theme keys add variables only when set, so a config without them
+ * produces exactly the same block as before:
+ *   accentFont      --font-accent (one decorative line, e.g. a script tagline)
+ *   headingWeight   --font-heading-weight (single-weight display faces)
+ *   fontFallbacks   replaces the fallback list after headingFont / bodyFont
+ *   decorative      --color-decor (ornaments: underlines, edges, sparkles)
+ *   decorativeAlt   --color-decor-alt (title bars, list separators)
  * @param {object} site
  * @returns {string} e.g. "html:root{--color-primary:#1F2328;...}"
  */
 function themeCss (site) {
   const t = site.theme
   validateTheme(t)
+  const fallbacks = t.fontFallbacks || {}
   const vars = {
     '--color-primary': t.primary,
     '--color-on-primary': t.onPrimary,
@@ -176,28 +215,82 @@ function themeCss (site) {
     '--color-surface': t.surface,
     '--color-text': t.text,
     '--color-muted': t.muted,
-    '--font-heading': `'${t.headingFont}', 'Arial Narrow', Arial, sans-serif`,
-    '--font-body': `'${t.bodyFont}', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif`
+    '--font-heading': `'${t.headingFont}', ${fallbacks.heading || DEFAULT_HEADING_FALLBACK}`,
+    '--font-body': `'${t.bodyFont}', ${fallbacks.body || DEFAULT_BODY_FALLBACK}`
   }
+  if (t.accentFont) vars['--font-accent'] = `'${t.accentFont}', cursive`
+  if (t.headingWeight) vars['--font-heading-weight'] = String(t.headingWeight)
+  if (t.decorative) vars['--color-decor'] = t.decorative
+  if (t.decorativeAlt) vars['--color-decor-alt'] = t.decorativeAlt
   // html:root (not :root) so these win over the neutral :root fallbacks in
   // src/styles/theme.css, which load later in the page
   return 'html:root{' + Object.keys(vars).map(name => `${name}:${vars[name]}`).join(';') + '}'
 }
 
 /**
- * Google Fonts stylesheet URL for the two theme fonts. display=swap shows
+ * Google Fonts stylesheet URL for the theme fonts. display=swap shows
  * text in a fallback font straight away instead of hiding it while the font
  * downloads (better for Lighthouse and slow phones).
+ *
+ * theme.headingWeight (optional) asks for that one weight of the heading
+ * font instead of 500;600;700: single-weight display faces (Bowlby One SC,
+ * for one) only exist at 400, and Google Fonts rejects the whole request
+ * when a listed weight doesn't exist. theme.accentFont (optional) is added
+ * as a third family, at its default weight.
  * @param {object} site
  * @returns {string}
  */
 function googleFontsUrl (site) {
-  const { headingFont, bodyFont } = site.theme
+  const { headingFont, bodyFont, headingWeight, accentFont } = site.theme
   const family = name => name.trim().replace(/ +/g, '+')
+  const headingWeights = headingWeight ? String(headingWeight) : '500;600;700'
   const families = headingFont === bodyFont
     ? [`family=${family(bodyFont)}:wght@400;600;700`]
-    : [`family=${family(headingFont)}:wght@500;600;700`, `family=${family(bodyFont)}:wght@400;600;700`]
+    : [`family=${family(headingFont)}:wght@${headingWeights}`, `family=${family(bodyFont)}:wght@400;600;700`]
+  if (accentFont && accentFont !== headingFont && accentFont !== bodyFont) {
+    families.push(`family=${family(accentFont)}`)
+  }
   return `https://fonts.googleapis.com/css2?${families.join('&')}&display=swap`
+}
+
+/**
+ * Optional site.icons: extra icon files beyond favicon.svg / favicon.ico /
+ * apple-touch-icon.png (which the template always links or serves).
+ *   icons.favicon32   e.g. 'favicon-32.png' (a 32x32 PNG in public/)
+ *   icons.appIcon512  e.g. 'images/app-icon-512.png': adds site.webmanifest
+ *                     (written by the build) with that icon, and links it
+ * Missing: no extra tags and no manifest, exactly as before.
+ * @param {object} site
+ * @returns {{ favicon32: string, manifest: string }}
+ */
+function iconLinks (site) {
+  const icons = site.icons || {}
+  return {
+    favicon32: isFilled(icons.favicon32) ? escapeHtml(icons.favicon32) : '',
+    manifest: isFilled(icons.appIcon512) ? 'site.webmanifest' : ''
+  }
+}
+
+/**
+ * site.webmanifest for "Add to Home Screen" on Android and the 512px app
+ * icon, built from the config so the name and colours can't drift.
+ * Only produced when icons.appIcon512 is set.
+ * @param {object} site
+ * @returns {string|null}
+ */
+function webManifest (site) {
+  const icons = site.icons || {}
+  if (!isFilled(icons.appIcon512)) return null
+  const manifest = {
+    name: site.businessName,
+    short_name: site.businessName,
+    start_url: './',
+    display: 'browser',
+    theme_color: site.theme.primary,
+    background_color: site.theme.background,
+    icons: [{ src: String(icons.appIcon512).replace(/^\.?\//, ''), sizes: '512x512', type: 'image/png', purpose: 'any' }]
+  }
+  return JSON.stringify(manifest, null, 2) + '\n'
 }
 
 /**
@@ -224,6 +317,7 @@ function pageHead (site) {
     themeColor: escapeHtml(site.theme.primary),
     themeCss: themeCss(site),
     fontsUrl: escapeHtml(googleFontsUrl(site)),
+    icons: iconLinks(site),
     structuredData: launchReady ? structuredDataScript(site) : '',
     // <noscript> fallback for visitors and crawlers without JavaScript
     noscript: {
@@ -311,6 +405,10 @@ function searchEngineFiles (site, date) {
     files['sitemap.xml'] = sitemapXml(site, date)
     files['llms.txt'] = llmsTxt(site)
   }
+  // Not a search-engine file, but built the same way from the config, and
+  // needed in previews too (it only describes icons and colours)
+  const manifest = webManifest(site)
+  if (manifest) files['site.webmanifest'] = manifest
   return files
 }
 
@@ -380,6 +478,8 @@ module.exports = {
   validateTheme,
   themeCss,
   googleFontsUrl,
+  iconLinks,
+  webManifest,
   pageHead,
   robotsTxt,
   sitemapXml,

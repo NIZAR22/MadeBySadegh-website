@@ -43,6 +43,12 @@ export default {
       return (this.site.gallery && this.site.gallery.lead) ||
         'Drag the slider (or use the arrow keys) to compare before and after.'
     },
+    // Optional gallery.hideSingleCategory: with only one category the
+    // label under every card ("Website", "Website") says nothing, so it can
+    // be left out. Missing, or two or more categories: shown, as before.
+    showCategory () {
+      return !((this.site.gallery || {}).hideSingleCategory === true && this.categories.length <= 1)
+    },
     // Announced politely to screen readers after a filter change
     resultText () {
       const count = this.visibleProjects.length
@@ -150,6 +156,23 @@ export default {
   color: var(--color-muted);
 }
 
+/* projects[].label: a small pill above the title, in contrast-checked
+   primary / onPrimary colours */
+.link-card__label {
+  align-self: flex-start;
+  margin: 0 0 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight, 700);
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
 /* Pushed to the bottom so buttons line up across cards of different length */
 .link-card__visit {
   margin-top: auto;
@@ -213,8 +236,11 @@ export default {
               >
             </a>
             <figcaption class="link-card__caption">
+              <!-- Optional projects[].label, e.g. "Concept": a visible tag so the
+                   screenshot alone can't be mistaken for a client's site -->
+              <span v-if="project.label" class="link-card__label">{{ project.label }}</span>
               <p class="link-card__title">{{ project.title }}</p>
-              <span class="category">{{ project.category }}</span>
+              <span v-if="showCategory" class="category">{{ project.category }}</span>
               <p v-if="project.description" class="link-card__description">{{ project.description }}</p>
               <a
                 class="btn btn--outline link-card__visit"

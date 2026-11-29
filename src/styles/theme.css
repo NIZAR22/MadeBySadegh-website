@@ -58,6 +58,9 @@ html {
   font-family: var(--font-body);
 }
 
+/* --font-heading-weight comes from the optional theme.headingWeight (e.g. 400
+   for a single-weight display face, which would otherwise be faked bold);
+   unset, headings are 700 as before */
 .v-application h1,
 .v-application h2,
 .v-application h3,
@@ -65,8 +68,26 @@ html {
   font-family: var(--font-heading);
   color: var(--color-primary);
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: var(--font-heading-weight, 700);
   letter-spacing: 0.01em;
+}
+
+/*
+  Accessibility fix (all sites): headings break into lines of similar
+  length, and paragraphs avoid a single word alone on their last line.
+  Browsers without text-wrap support ignore these and wrap as before.
+*/
+.v-application h1,
+.v-application h2,
+.v-application h3,
+.v-application h4 {
+  text-wrap: balance;
+}
+
+.v-application p,
+.v-application li,
+.v-application figcaption {
+  text-wrap: pretty;
 }
 
 /* Sections land below the sticky header when reached from the menu */
@@ -93,6 +114,13 @@ section[id] {
   background-color: var(--color-surface);
 }
 
+/* Page-background section. Only set by App.vue when layout.sectionOrder
+   reorders the page, to keep the alternation; doubled class so it wins over
+   a section's own section--surface */
+.section.section--plain {
+  background-color: var(--color-background);
+}
+
 .section-title {
   font-size: clamp(1.9rem, 4vw, 2.6rem);
   text-align: center;
@@ -100,7 +128,8 @@ section[id] {
   text-transform: uppercase;
 }
 
-/* Short accent bar under section titles */
+/* Short accent bar under section titles. theme.decorativeAlt (optional)
+   recolours it; unset, it's the accent as before. */
 .section-title::after {
   content: '';
   display: block;
@@ -108,7 +137,7 @@ section[id] {
   height: 4px;
   margin: 14px auto 0;
   border-radius: 2px;
-  background-color: var(--color-accent);
+  background-color: var(--color-decor-alt, var(--color-accent));
 }
 
 .section-lead {
@@ -223,6 +252,20 @@ section[id] {
   text-underline-offset: 2px;
 }
 
+/*
+  Accessibility fix (all sites): inline text links (a phone number or "text"
+  inside a sentence) get a tap area of at least 44 x 44px. Vertical padding
+  on an inline element grows the area that takes taps without moving the
+  line; the negative side margins cancel the side padding, so the text sits
+  exactly where it did. A short word such as "text" is about 30px wide, so
+  the side padding is what brings it up to 44px.
+*/
+.v-application a.text-link {
+  padding: 10px 8px;
+  margin: 0 -8px;
+  border-radius: 6px;
+}
+
 /* ---- Accessibility ---- */
 
 /*
@@ -291,6 +334,22 @@ section[id] {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--color-primary);
+}
+
+/*
+  Accessibility fix (all sites): every radio choice is at least 44px tall,
+  and its label is part of the tap target (Vuetify's own row is about 24px).
+*/
+.v-application .v-radio {
+  min-height: 44px;
+  margin-right: 8px;
+}
+
+.v-application .v-radio .v-label {
+  min-height: 44px;
+  padding-right: 8px;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Hidden visually but read by screen readers */

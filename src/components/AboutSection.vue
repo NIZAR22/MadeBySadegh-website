@@ -19,8 +19,24 @@ export default {
     badges () {
       return this.site.about.badges || []
     },
+    // Optional about.photoAlt: the template assumes the photo shows the
+    // owner; a site using another image (a mascot, a logo) must say what it
+    // really is. Missing: "<owner>, owner of <business>", as before.
+    photoAlt () {
+      const alt = this.site.about.photoAlt
+      return typeof alt === 'string' && alt.trim()
+        ? alt.trim()
+        : `${this.site.ownerName}, owner of ${this.site.businessName}`
+    },
     // "Meet Luke" reads warmer than the full name; fall back to "Meet the
     // Owner" while the name is unfinished
+    // Optional about.photoStyle: 'mascot' for an illustration rather than a
+    // portrait: shown smaller (at most 220px wide) and, on phones, after the
+    // text, so the person's own words come first. Missing: the 4:5 photo
+    // frame before the text, as before.
+    mascot () {
+      return this.site.about.photoStyle === 'mascot'
+    },
     heading () {
       const first = isFilled(this.site.ownerName) ? this.site.ownerName.split(' ')[0] : ''
       return first ? `Meet ${first}` : 'Meet the Owner'
@@ -82,9 +98,30 @@ export default {
   font-weight: 700;
 }
 
+/* theme.decorative (optional) recolours the tick; unset, the accent */
 .badge .mdi {
-  color: var(--color-accent);
+  color: var(--color-decor, var(--color-accent));
   font-size: 1.25rem;
+}
+
+/* about.photoStyle: 'mascot' */
+.about--mascot .about__photo {
+  max-width: 220px;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .about--mascot .about__photo {
+    order: 2;
+    max-width: 160px;
+  }
+}
+
+@media (min-width: 768px) {
+  .about--mascot {
+    grid-template-columns: 240px 1fr;
+  }
 }
 </style>
 
@@ -96,12 +133,12 @@ export default {
         {{ site.yearsExperience }} years of experience
       </p>
 
-      <div class="about">
+      <div :class="['about', { 'about--mascot': mascot }]">
         <img
           v-if="photo"
           class="about__photo"
           :src="photo"
-          :alt="`${site.ownerName}, owner of ${site.businessName}`"
+          :alt="photoAlt"
           width="800"
           height="1000"
           loading="lazy"

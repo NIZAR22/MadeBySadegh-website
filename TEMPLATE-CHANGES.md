@@ -40,6 +40,75 @@ None of them read anything specific to this site.
 | ServicesSection.vue | `services.maxColumns` | Cards at least 280px wide, as many per row as fit (4 cards in a 1160px container wrap 3 + 1) | A whole number of 1 or more: never more than that many cards per row, and cards may shrink to 240px so that many fit. Below that, rows wrap as usual (one card per row on phones). Any other value (0, 2.5, "4") is ignored. | Avoid a lone card on the last row. This site uses `2`: four cards in a row at 1280px left a ~155px text column. |
 | SiteFooter.vue | `footerLogo` `{ src, alt? }` | No image in the footer | 96×96 image above the business name in the first column. `alt` defaults to `''` because the name is printed right below it. Use a version of the logo made for dark backgrounds. | Brand badge in the footer |
 
+## Retro restyle keys (second batch)
+
+Added for the retro restyle and the Impeccable critique fixes. Same rule: every key is optional, and a config without it renders exactly as before. Tested both ways in `tests/unit/components/OptionalKeysRetro.spec.js`, `tests/unit/utils/options.spec.js` and `tests/unit/build/site-build-options.spec.js`.
+
+More files to copy into the template:
+
+- `src/App.vue`
+- `src/components/AboutSection.vue`, `ContactSection.vue`, `WhyChooseSection.vue` (new)
+- `src/styles/style-options.css` (new, imported in `src/main.js`) and `src/styles/theme.css`
+- `src/utils/site.js` (`uiText`, `sectionOrder`) and `src/utils/overlap.js` (new)
+- `public/index.html` (two optional `<link>` tags)
+- the three spec files above (new)
+
+### Theme and build (`build/site-build.js`, `src/App.vue`, `src/styles/style-options.css`)
+
+| Key | When missing (default) | When set | Why |
+|---|---|---|---|
+| `theme.headingWeight` (100–900) | Heading font loaded at 500/600/700; headings 700 | Google Fonts asked for that one weight only; `--font-heading-weight` used by every heading rule | Single-weight display faces (Bowlby One SC is 400 only). Google rejects the whole font request if a listed weight doesn't exist, and the browser would fake a bold. |
+| `theme.accentFont` | Not loaded | Third Google Fonts family; `--font-accent` | One decorative line (`hero.tagline`) in a script face |
+| `theme.fontFallbacks` `{ heading?, body? }` | `'Arial Narrow', Arial, sans-serif` / `system-ui, …, Arial, sans-serif` | Replaces that fallback list | A fallback closer to the brand face (Impact for Bowlby) |
+| `theme.decorative` (hex) | Accent colour | `--color-decor`: active-menu underline, footer top edge, About badge ticks, heading sparkle | Decoration in a colour that isn't the button colour |
+| `theme.decorativeAlt` (hex) | Accent colour | `--color-decor-alt`: bar under section titles, hero trust-point bullets | Same |
+| `theme.buttonStyle: 'ink'` | Template buttons | Pill buttons with a 3px primary outline, 4px hard offset shadow, heading font at 16px; hover/focus moves 2px into the shadow (no movement under reduced motion). The desktop menu's quote link becomes a compact accent button. | Retro "sticker" look |
+| `theme.cardStyle: 'ink'` | Template cards | 2px primary outline, 6px hard offset shadow, 12px corners. The form card loses its accent top edge, the services footnote its left bar, and form notices their left stripe (full status-colour border instead). Town pills get a 2px outline and 44px height. | Same; and no side-stripe borders |
+| `theme.focusRing: 'contrast'` | Accent outline plus primary ring | 3px outline in the text colour (onPrimary on the header, footer and drawer head), 3px offset | A ring that is always ≥ 12:1 against what's behind it, when the accent is too light for a focus ring |
+| `theme.typeScale: 'readable'` | Template sizes | Body 17px; leads 20px at 60ch; small print, field labels and messages 17px; card names and menu labels in the heading font (labels 14px); headline and section-title sizes from the design ramp | DESIGN.md reading rules |
+| `theme.headingOrnament: 'sparkle'` | No ornament | Small four-point sparkle before each section title, in `--color-decor` | Optional brand flourish |
+| `icons.favicon32` | No extra tag | `<link rel="icon" sizes="32x32">` to that PNG | PNG fallback icon |
+| `icons.appIcon512` | No manifest | Build writes `site.webmanifest` (name, colours, the 512px icon) and links it | Android home-screen icon |
+
+### Layout and content keys
+
+| File | Key | When missing (default) | When set | Why |
+|---|---|---|---|---|
+| App.vue | `layout.sectionOrder` (names) | Template order | Sections below the hero in that order. Unknown names and repeats are ignored; unlisted sections follow in template order (so a module switched on later still shows). Backgrounds then alternate by position (`section--surface` / new `section--plain`). Listing `'why'` gives the "why choose" points their own section (`WhyChooseSection.vue`, h2 + h3s) and removes them from Services. | Put the portfolio right after services |
+| App.vue | `menu.textButton: true` | Drawer has "Call Now" only | A "Text" button (sms:) beside Call Now, equal widths; label from `ui.text['menu.textLabel']`. Needs `smsHref`. | Texting reachable from the menu |
+| several | `ui.text` map | Template wording | Overrides fixed strings, with `{phone}`, `{business}`, `{owner}` placeholders. Headings and labels ignore `''`; small lines (hints) can be hidden with `''`. Keys: `fab.callLabel`, `menu.textLabel`, `hero.trustLabel`, `contact.title`, `contact.callTitle`, `contact.callHint`, `contact.textLink`, `contact.emailTitle`, `contact.emailHint`, `contact.locationValue`, `quote.lead`, `quote.successSooner`, `quote.phoneHint`, `quote.messageHint`, `quote.privacy`, `quote.textUs`, `quote.moreDetails` | First-person voice ("Call Me") for a one-person business |
+| HeroSection.vue | `hero.tagline` | No line | One line under the H1 in `--font-accent` (or the heading font) | Script tagline |
+| HeroSection.vue | `hero.tone: 'light'` | Primary-colour hero | Hero on the page background with text colours; tagline in accentText; outline buttons switch from white-on-dark to primary outline | Light illustrated hero |
+| HeroSection.vue | `hero.art` (+ `hero.artOnPhones: 'hidden'`) | Single centred column | Decorative image (`alt=""`, `aria-hidden`) right of the text from 768px; small (112px) above the H1 on phones, or hidden. Title text shadow dropped. | Illustrated hero |
+| HeroSection.vue | (markup) | — | The text now sits in a plain `<div class="hero__text">` wrapper. No styles apply to it without `hero.art`, so the hero looks the same. | Needed for the two-column layout |
+| ServicesSection.vue | `services.hideSingleGroupTitle: true` | Every group shows its h3 | With exactly one group: no group title, and service names become h3 (no skipped heading level). Two or more groups: unchanged. | The one group title only repeated "Services" |
+| GallerySection.vue | `projects[].label` | No label | A small pill (e.g. "Concept") above the card title | A concept screenshot mustn't read as a client site |
+| AboutSection.vue | `about.photoAlt` | "<owner>, owner of <business>" | That alt text | The photo isn't always the owner (a mascot here) |
+| AboutSection.vue | `about.photoStyle: 'mascot'` | 4:5 photo frame (up to 420px) before the text | An illustration layout: at most 220px wide (160px on phones), not cropped, and placed after the text on phones so the owner's own words come first | A mascot isn't the person; it shouldn't fill the phone screen under "Meet <owner>" |
+| GallerySection.vue | `gallery.hideSingleCategory: true` | Category label under every card | Left out when all projects share one category; shown again as soon as there are two | "Website" under every card said nothing |
+| ContactSection.vue | `contact.showMap: false` | Map and Get Directions | Both left out | Nobody visits a home-based remote business |
+| ContactSection.vue | `contact.showAreaSummary: false` | serviceAreaSummary in the location card | Left out | Said once, in the Service Area section |
+| SiteFooter.vue | `footer.showServiceArea: false` | Town list column and the summary line at the bottom | Both left out; Follow Us keeps its column if there are profiles, otherwise the grid has two columns | Same |
+| QuoteForm.vue | `quoteForm.phoneOptionalForEmail: true` | Phone always required | Optional (label "Phone (optional)") when the reply method is Email; still checked for 10 digits if typed | Don't demand a number from someone who asked for email |
+| QuoteForm.vue | `quoteForm.reassurance` | No line | One line above the send button | Say what happens next at the decision point |
+| QuoteForm.vue | `quoteForm.collapseOptional: true` | Every field shown | Size/budget, timeline and details inside a native `<details>` "Add more details (optional)" toggle; project type gets its own row. A failed check on a hidden field opens the toggle before focusing it; a restored draft with optional values opens it. | Shorter form at first sight |
+| QuoteForm.vue | `quoteForm.timelineLabel` | "When do you need it done? (optional)" | `<label> (optional)` | The long label was cut off at 390px |
+| QuoteForm.vue | `quoteForm.saveDraft: true` | Nothing stored | Entries (never the honeypot or photos) kept in **sessionStorage** (never localStorage) and restored after a reload; cleared after a successful send. Bad or non-text stored values are ignored. | A reload no longer wipes a half-filled form |
+| QuoteForm.vue | `quoteForm.headingImage` | No image | 48px decorative image in the section title | Mascot avatar |
+
+### Accessibility fixes (apply to ALL sites, no key)
+
+These change every site built from the template, on purpose: each fixes an accessibility problem.
+
+| # | File | Fix |
+|---|---|---|
+| 14 | `theme.css` | Radio choices and their labels are at least 44px tall. Inline `.text-link` links get a 44px tap area (padding cancelled by negative side margins, so the text doesn't move). |
+| 14 | `ContactSection.vue` | The "or text us" link under the phone is a 44 × 44px target. |
+| 15 | `ContactSection.vue` | "Get Directions" and the Facebook button show a visible new-tab icon (`mdi-open-in-new`) as well as the existing "(opens in a new tab)" screen-reader text. Portfolio "Visit site" and the footer social links already had both. |
+| 16 | `App.vue`, `src/utils/overlap.js` | The floating call button hides while a line of text (headings, paragraphs, list items, labels, link and button text) is under its spot, checked once per frame on scroll and resize against the text's own line boxes. Form fields (inputs, selects, textareas) count by their whole box. It comes back as soon as the text has scrolled past. Without the browser APIs (old browsers, tests) it behaves as before. |
+| 17 | `theme.css` | `text-wrap: balance` on h1–h4 and `text-wrap: pretty` on paragraphs, list items and captions. |
+| 18 | `HeroSection.vue` | At 600px and below, the hero trust points stack one per line with no bullets, so no bullet is left hanging at a line end. |
+
 ## Extra EmailJS params (QuoteForm.vue + `src/utils/quoteEmail.js`)
 
 Not a config key: the form now sends four more params **in addition to** the existing ones (`phone_number`, `preferred_contact`, `city`, `address`, `project_size`, `timeline`, `message`, … are all still sent, unchanged), so existing client templates keep working.
@@ -66,8 +135,8 @@ Not a config key. `llmsTxt()` prints `<serviceAreaSummary>: <towns>.`. A summary
 
 ## Not changed, possible later
 
-- **Manifest and extra icon links** (`site.webmanifest` with a 512 px icon, `favicon-32.png`): would need `<link>` tags in `public/index.html`. This site puts `favicon.ico` at the root, where browsers find it without a tag.
-- **Disabled-button label in preview** ("Online quotes coming soon") and the quote section's lead ("Tell us about your project and we'll get back to you…") and success-screen line ("Need to reach us sooner?") are still fixed wording. Possible `quoteForm.comingSoonLabel`, `quoteForm.lead`.
+- **Disabled-button label in preview** ("Online quotes coming soon") is still fixed wording. (The quote lead and success line are now `ui.text` keys.)
+- **Other fixed "we/us" strings** not rendered on this site and so not given `ui.text` keys yet: the hero's default "Text Us" button, "Connect With Us" / "Visit Us on Facebook", "Follow Us" in the footer, and the photo-size error "text them to us".
 - **Pricing module** (`pricing` list of packages): skipped for now.
 
 ## Porting checklist

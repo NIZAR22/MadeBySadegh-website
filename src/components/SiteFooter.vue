@@ -54,6 +54,17 @@ export default {
       const logo = this.site.footerLogo
       if (!logo || !logo.src) return null
       return { src: asset(logo.src), alt: logo.alt || '' }
+    },
+    // Optional footer.showServiceArea: false leaves out the "Service Area"
+    // town list and the serviceAreaSummary line at the bottom, for a page
+    // whose Service Area section already shows both. "Follow Us" keeps its
+    // column when there are profiles. Missing or true: as before.
+    showArea () {
+      return !(this.site.footer && this.site.footer.showServiceArea === false)
+    },
+    // Columns actually shown, so the grid never leaves an empty third column
+    columnCount () {
+      return (this.showArea || this.social.length) ? 3 : 2
     }
   }
 }
@@ -66,7 +77,8 @@ export default {
 */
 .footer {
   background-color: var(--color-primary);
-  border-top: 4px solid var(--color-accent);
+  /* theme.decorative (optional) recolours the top edge; unset, the accent */
+  border-top: 4px solid var(--color-decor, var(--color-accent));
   color: var(--color-on-primary);
   padding: 40px 0 24px;
 }
@@ -86,6 +98,11 @@ export default {
   .footer__grid {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  /* footer.showServiceArea: false and no social profiles: two columns */
+  .footer__grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .footer__logo {
@@ -98,7 +115,7 @@ export default {
 .footer__name {
   font-family: var(--font-heading);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: var(--font-heading-weight, 700);
   text-transform: uppercase;
   margin: 0 0 12px;
 }
@@ -217,7 +234,7 @@ a.footer__contact:focus-visible span:last-child {
 <template>
   <footer class="footer">
     <div class="container-narrow">
-      <div class="footer__grid">
+      <div :class="['footer__grid', { 'footer__grid--2': columnCount === 2 }]">
         <!-- Business name, trust line, short description -->
         <div>
           <!-- Optional (site.footerLogo). alt defaults to empty: the business
@@ -265,9 +282,11 @@ a.footer__contact:focus-visible span:last-child {
         </div>
 
         <!-- Service Area, then Follow Us (hidden when there are no profiles) -->
-        <div>
-          <h2>Service Area</h2>
-          <p class="footer__area">{{ serviceArea }}</p>
+        <div v-if="columnCount === 3">
+          <template v-if="showArea">
+            <h2>Service Area</h2>
+            <p class="footer__area">{{ serviceArea }}</p>
+          </template>
 
           <template v-if="social.length">
             <h2>Follow Us</h2>
@@ -289,7 +308,7 @@ a.footer__contact:focus-visible span:last-child {
 
       <div class="footer__bottom">
         <p>© {{ year }} <strong>{{ site.businessName }}</strong>. All rights reserved.</p>
-        <p>{{ site.serviceAreaSummary }}</p>
+        <p v-if="showArea">{{ site.serviceAreaSummary }}</p>
       </div>
     </div>
   </footer>

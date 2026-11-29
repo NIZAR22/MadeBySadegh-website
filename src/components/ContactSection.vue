@@ -1,7 +1,7 @@
 <script>
 import SITE from '@site-config'
 import { splitEmail } from '@/utils/format'
-import { smsLink, isFilled, enteredLink, facebookPageUrl, contactMap } from '@/utils/site'
+import { smsLink, isFilled, enteredLink, facebookPageUrl, contactMap, uiText } from '@/utils/site'
 
 /**
  * Contact section, laid out like the reference site's ContactSection:
@@ -44,6 +44,31 @@ export default {
     },
     facebookUrl () {
       return facebookPageUrl(this.site)
+    },
+    // Optional contact.showMap: false drops the map and "Get Directions",
+    // for businesses nobody visits (remote work, a home office). Missing or
+    // true: both show, as before.
+    showMap () {
+      return !(this.site.contact && this.site.contact.showMap === false)
+    },
+    // Optional contact.showAreaSummary: false leaves serviceAreaSummary out
+    // of the location card when the page already says it elsewhere.
+    showAreaSummary () {
+      return !(this.site.contact && this.site.contact.showAreaSummary === false)
+    },
+    // Fixed wording, overridable through ui.text (see uiText). Headings never
+    // go empty; the small lines can be hidden with ''.
+    text () {
+      const t = (key, fallback, allowEmpty = false) => uiText(this.site, key, fallback, { allowEmpty })
+      return {
+        title: t('contact.title', 'Contact Us'),
+        callTitle: t('contact.callTitle', 'Call Us'),
+        callHint: t('contact.callHint', 'Click to call', true),
+        textLink: t('contact.textLink', 'or text us'),
+        emailTitle: t('contact.emailTitle', 'Email Us'),
+        emailHint: t('contact.emailHint', 'Click to email', true),
+        locationValue: t('contact.locationValue', 'We come to you', true)
+      }
     }
   }
 }
@@ -122,9 +147,16 @@ export default {
   margin: 6px 0 0;
 }
 
+/* Accessibility fix (all sites): at least 44 x 44px to tap, like every
+   other control on the page */
 .contact-card__sms {
-  display: inline-block;
-  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  margin-top: 4px;
   font-size: 0.9375rem;
 }
 
@@ -176,7 +208,7 @@ export default {
 <template>
   <section id="contact" class="section" aria-labelledby="contact-title">
     <div class="container-narrow">
-      <h2 id="contact-title" class="section-title">Contact Us</h2>
+      <h2 id="contact-title" class="section-title">{{ text.title }}</h2>
       <p class="section-lead">Get in touch with <strong>{{ site.businessName }}</strong></p>
 
       <div class="contact-grid">
@@ -184,21 +216,21 @@ export default {
         <div class="contact-card contact-card--call">
           <a class="contact-card__link" :href="site.phoneHref">
             <span class="mdi mdi-phone contact-card__icon" aria-hidden="true"></span>
-            <h3>Call Us</h3>
+            <h3>{{ text.callTitle }}</h3>
             <p class="contact-card__value">{{ site.phoneDisplay }}</p>
-            <p class="contact-card__hint">Click to call</p>
+            <p v-if="text.callHint" class="contact-card__hint">{{ text.callHint }}</p>
           </a>
-          <a v-if="smsHref" class="text-link contact-card__sms" :href="smsHref">or text us</a>
+          <a v-if="smsHref" class="text-link contact-card__sms" :href="smsHref">{{ text.textLink }}</a>
         </div>
 
         <!-- EMAIL US -->
         <div v-if="email" class="contact-card contact-card--email">
           <a class="contact-card__link" :href="`mailto:${email}`">
             <span class="mdi mdi-email contact-card__icon" aria-hidden="true"></span>
-            <h3>Email Us</h3>
+            <h3>{{ text.emailTitle }}</h3>
             <!-- <wbr> lets long addresses wrap before the @ on phones -->
             <p class="contact-card__value">{{ emailParts[0] }}<wbr>{{ emailParts[1] }}</p>
-            <p class="contact-card__hint">Click to email</p>
+            <p v-if="text.emailHint" class="contact-card__hint">{{ text.emailHint }}</p>
           </a>
         </div>
 
@@ -206,15 +238,16 @@ export default {
         <div class="contact-card contact-card--location">
           <span class="mdi mdi-map-marker contact-card__icon" aria-hidden="true"></span>
           <h3>Based in {{ site.baseCity }}</h3>
-          <p class="contact-card__value">We come to you</p>
+          <p v-if="text.locationValue" class="contact-card__value">{{ text.locationValue }}</p>
           <p v-if="showStreet" class="contact-card__hint">{{ site.streetAddress }}, {{ site.baseCity }} {{ site.postalCode }}</p>
-          <p class="contact-card__hint">{{ site.serviceAreaSummary }}</p>
+          <p v-if="showAreaSummary" class="contact-card__hint">{{ site.serviceAreaSummary }}</p>
           <!--
             title names the map for screen readers; loading="lazy" waits until
             it's near the screen before loading Google Maps. The map mode
             (address / city / neutral) comes from contactMap().
           -->
           <iframe
+            v-if="showMap"
             class="contact-card__map"
             :data-map-mode="map.mode"
             :title="`Map of ${map.place}`"
@@ -232,6 +265,7 @@ export default {
             check-site.ps1 (theme.primary on theme.surface).
           -->
           <v-btn
+            v-if="showMap"
             :href="map.directionsUrl"
             target="_blank"
             rel="noopener"
@@ -242,6 +276,9 @@ export default {
           >
             <v-icon left>mdi-directions</v-icon>
             Get Directions
+            <!-- Accessibility fix (all sites): a visible new-tab icon as well
+                 as the screen-reader note -->
+            <v-icon right small>mdi-open-in-new</v-icon>
             <span class="sr-only">(opens in a new tab)</span>
           </v-btn>
           <!-- No separate "Open in Maps" link: Google's embedded map shows its
@@ -261,6 +298,7 @@ export default {
         <a class="btn btn--facebook" :href="facebookUrl" target="_blank" rel="noopener noreferrer">
           <span class="mdi mdi-facebook" aria-hidden="true"></span>
           Visit Us on Facebook
+          <span class="mdi mdi-open-in-new" aria-hidden="true"></span>
           <span class="sr-only">(opens in a new tab)</span>
         </a>
       </div>

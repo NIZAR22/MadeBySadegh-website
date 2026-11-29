@@ -1,6 +1,6 @@
 <script>
 import SITE from '@site-config'
-import { trustItems, smsLink, moduleOn, asset } from '@/utils/site'
+import { trustItems, smsLink, moduleOn, asset, uiText } from '@/utils/site'
 
 /**
  * A hero button override from config, or null when it's missing or
@@ -54,6 +54,41 @@ export default {
     },
     secondaryCta () {
       return validCta(this.site.hero.secondaryCta)
+    },
+    // Optional hero.tagline: one short line under the headline, set in
+    // theme.accentFont when there is one (e.g. a script face), otherwise in
+    // the heading font. Missing: no line, as before.
+    tagline () {
+      const text = this.site.hero.tagline
+      return typeof text === 'string' ? text.trim() : ''
+    },
+    // Optional hero.tone: 'light' puts the hero on the page background with
+    // body-text colours (for a light, illustrated hero rather than a navy or
+    // photo one). Missing or anything else: the primary-colour hero.
+    light () {
+      return this.site.hero.tone === 'light'
+    },
+    // Optional hero.art: an illustration beside the text on wide screens
+    // (decorative: alt="" and aria-hidden, the headline carries the meaning).
+    // On phones it shows small above the headline, or not at all with
+    // hero.artOnPhones: 'hidden'. Missing: single centred column, as before.
+    art () {
+      return asset(this.site.hero.art)
+    },
+    artOnPhones () {
+      return this.site.hero.artOnPhones === 'hidden' ? 'hidden' : 'small'
+    },
+    // The dark text shadow only helps white text over a photo; a light hero
+    // or an illustrated one draws the headline without it
+    plainTitle () {
+      return this.light || !!this.art
+    },
+    // Outline buttons: white-on-dark normally, the primary colour on a light hero
+    outlineClass () {
+      return this.light ? 'btn--outline' : 'btn--outline-light'
+    },
+    trustLabel () {
+      return uiText(this.site, 'hero.trustLabel', 'Why customers choose us')
     }
   }
 }
@@ -124,7 +159,8 @@ export default {
   line-height: 1.55;
 }
 
-/* Credibility points separated by bullets; wraps cleanly on narrow screens */
+/* Credibility points separated by bullets; wraps cleanly on narrow screens.
+   theme.decorativeAlt (optional) recolours the bullets; unset, the accent. */
 .hero__trust {
   list-style: none;
   padding: 0;
@@ -139,7 +175,7 @@ export default {
 .hero__trust li:not(:last-child)::after {
   content: '•';
   margin: 0 10px;
-  color: var(--color-accent);
+  color: var(--color-decor-alt, var(--color-accent));
 }
 
 .hero__actions {
@@ -153,11 +189,110 @@ export default {
   .hero__actions .btn {
     width: 100%;
   }
+
+  /* Accessibility fix (all sites): on phones the points wrap onto separate
+     lines, and a bullet left at the end of a line read as a stray mark.
+     One point per line, centred, no bullets. */
+  .hero__trust {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .hero__trust li:not(:last-child)::after {
+    content: none;
+  }
+}
+
+/* ---- Optional hero keys (see TEMPLATE-CHANGES.md) ---- */
+
+.v-application .hero__title--plain {
+  text-shadow: none;
+}
+
+/* hero.tagline: one decorative line in the accent font */
+.hero__tagline {
+  font-family: var(--font-accent, var(--font-heading));
+  font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+  line-height: 1.2;
+  margin: -6px auto 18px;
+}
+
+/* hero.tone: 'light' */
+.hero--light {
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+.v-application .hero--light .hero__title {
+  color: var(--color-primary);
+}
+
+/* The tagline in the link colour, which check-site.ps1 holds to 4.5:1 on the background */
+.hero--light .hero__tagline {
+  color: var(--color-accent-text);
+}
+
+.hero--light .hero__sub {
+  color: var(--color-muted);
+}
+
+/* hero.art: text and illustration side by side from 768px */
+.hero__art {
+  display: block;
+  pointer-events: none;
+  height: auto;
+}
+
+.hero__layout--art .hero__art {
+  width: 112px;
+  margin: 0 auto 12px;
+}
+
+.hero__layout--art.hero__layout--art-hidden .hero__art {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hero__layout--art {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr);
+    align-items: center;
+    gap: 40px;
+    text-align: left;
+  }
+
+  .hero__layout--art .hero__text {
+    order: 1;
+  }
+
+  /* Width keeps the whole illustration inside the section at any width, so
+     the sticky header can never overlap its top edge */
+  .hero__layout--art .hero__art,
+  .hero__layout--art.hero__layout--art-hidden .hero__art {
+    display: block;
+    order: 2;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  .hero__layout--art .hero__title,
+  .hero__layout--art .hero__tagline,
+  .hero__layout--art .hero__sub {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .hero__layout--art .hero__trust,
+  .hero__layout--art .hero__actions {
+    justify-content: flex-start;
+  }
 }
 </style>
 
 <template>
-  <section class="hero" aria-labelledby="hero-title">
+  <section :class="['hero', { 'hero--light': light }]" aria-labelledby="hero-title">
     <!-- Decorative: the headline says what matters, so the photo has empty alt -->
     <img
       v-if="image"
@@ -181,37 +316,56 @@ export default {
       decoding="async"
     >
 
-    <div class="container-narrow hero__content">
-      <h1 id="hero-title" class="hero__title">{{ site.hero.h1 }}</h1>
-      <p class="hero__sub">{{ site.hero.sub }}</p>
+    <div
+      :class="['container-narrow', 'hero__content', {
+        'hero__layout--art': art,
+        'hero__layout--art-hidden': art && artOnPhones === 'hidden'
+      }]"
+    >
+      <!-- Optional (hero.art): decorative, so screen readers skip it -->
+      <img
+        v-if="art"
+        class="hero__art"
+        :src="art"
+        alt=""
+        aria-hidden="true"
+        width="380"
+        height="380"
+        decoding="async"
+      >
+      <div class="hero__text">
+        <h1 id="hero-title" :class="['hero__title', { 'hero__title--plain': plainTitle }]">{{ site.hero.h1 }}</h1>
+        <p v-if="tagline" class="hero__tagline">{{ tagline }}</p>
+        <p class="hero__sub">{{ site.hero.sub }}</p>
 
-      <ul v-if="trust.length" class="hero__trust" aria-label="Why customers choose us">
-        <li v-for="(item, index) in trust" :key="index">{{ item }}</li>
-      </ul>
+        <ul v-if="trust.length" class="hero__trust" :aria-label="trustLabel">
+          <li v-for="(item, index) in trust" :key="index">{{ item }}</li>
+        </ul>
 
-      <div class="hero__actions">
-        <a v-if="primaryCta" class="btn btn--accent btn--lg hero__cta--primary" :href="primaryCta.href">
-          <span v-if="primaryCta.icon" :class="['mdi', primaryCta.icon]" aria-hidden="true"></span>
-          {{ primaryCta.label }}
-        </a>
-        <a v-else-if="quoteOn" class="btn btn--accent btn--lg" href="#quote">
-          <span class="mdi mdi-clipboard-text-outline" aria-hidden="true"></span>
-          Get a Free Quote
-        </a>
-        <a v-if="secondaryCta" class="btn btn--outline-light btn--lg hero__cta--secondary" :href="secondaryCta.href">
-          <span v-if="secondaryCta.icon" :class="['mdi', secondaryCta.icon]" aria-hidden="true"></span>
-          {{ secondaryCta.label }}
-        </a>
-        <template v-else>
-          <a class="btn btn--outline-light btn--lg" :href="site.phoneHref">
-            <span class="mdi mdi-phone" aria-hidden="true"></span>
-            Call {{ site.phoneDisplay }}
+        <div class="hero__actions">
+          <a v-if="primaryCta" class="btn btn--accent btn--lg hero__cta--primary" :href="primaryCta.href">
+            <span v-if="primaryCta.icon" :class="['mdi', primaryCta.icon]" aria-hidden="true"></span>
+            {{ primaryCta.label }}
           </a>
-          <a v-if="smsHref" class="btn btn--outline-light btn--lg" :href="smsHref">
-            <span class="mdi mdi-message-text-outline" aria-hidden="true"></span>
-            Text Us
+          <a v-else-if="quoteOn" class="btn btn--accent btn--lg" href="#quote">
+            <span class="mdi mdi-clipboard-text-outline" aria-hidden="true"></span>
+            Get a Free Quote
           </a>
-        </template>
+          <a v-if="secondaryCta" :class="['btn', outlineClass, 'btn--lg', 'hero__cta--secondary']" :href="secondaryCta.href">
+            <span v-if="secondaryCta.icon" :class="['mdi', secondaryCta.icon]" aria-hidden="true"></span>
+            {{ secondaryCta.label }}
+          </a>
+          <template v-else>
+            <a :class="['btn', outlineClass, 'btn--lg']" :href="site.phoneHref">
+              <span class="mdi mdi-phone" aria-hidden="true"></span>
+              Call {{ site.phoneDisplay }}
+            </a>
+            <a v-if="smsHref" :class="['btn', outlineClass, 'btn--lg']" :href="smsHref">
+              <span class="mdi mdi-message-text-outline" aria-hidden="true"></span>
+              Text Us
+            </a>
+          </template>
+        </div>
       </div>
     </div>
   </section>

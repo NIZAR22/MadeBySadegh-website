@@ -31,6 +31,15 @@
     <!-- Icons for browser tabs and phone home screens -->
     <link rel="icon" href="<%= BASE_URL %>favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="<%= BASE_URL %>apple-touch-icon.png">
+    <% if (htmlWebpackPlugin.options.page.icons.favicon32) { %>
+    <!-- Optional (site-config.js icons.favicon32): PNG fallback for browsers without SVG icons -->
+    <link rel="icon" href="<%= BASE_URL %><%= htmlWebpackPlugin.options.page.icons.favicon32 %>" sizes="32x32" type="image/png">
+    <% } %>
+    <% if (htmlWebpackPlugin.options.page.icons.manifest) { %>
+    <!-- Optional (site-config.js icons.appIcon512): home-screen name, colours and 512px icon -->
+    <link rel="manifest" href="<%= BASE_URL %><%= htmlWebpackPlugin.options.page.icons.manifest %>">
+    <% } %>
+
 
     <!-- Link previews on Facebook, in text messages and on other sites -->
     <meta property="og:type" content="website">

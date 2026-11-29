@@ -7,8 +7,16 @@ import SITE from '@site-config'
 import PhotoPicker from './PhotoPicker.vue'
 import { formatPhoneInput } from '@/utils/format'
 import { requestBytes } from '@/utils/photos'
-import { isFilled, emailjsKeysFilled, photoMode, smsLink } from '@/utils/site'
+import { isFilled, emailjsKeysFilled, photoMode, smsLink, uiText, asset } from '@/utils/site'
 import { emptyQuoteForm, detailsHtml, submittedAt } from '@/utils/quoteEmail'
+
+// sessionStorage key for the optional half-filled-form draft (quoteForm.saveDraft).
+// sessionStorage, never localStorage: the draft lives only as long as this
+// browser tab, so personal details aren't left behind on a shared computer.
+const DRAFT_KEY = 'quote-form-draft'
+// Fields that go into a draft: what the visitor typed or picked. Never the
+// honeypot, and never photos (too large, and they may be private).
+const DRAFT_FIELDS = Object.keys(emptyQuoteForm()).filter(key => key !== 'website')
 
 // How long to wait for Google's reCAPTCHA widget before saying it didn't load
 const CAPTCHA_LOAD_TIMEOUT = 15000
@@ -54,14 +62,20 @@ export default {
       recaptchaVerified: false,
       recaptchaResponse: '',
 
+      // quoteForm.collapseOptional: whether "Add more details" is open
+      detailsOpen: false,
+
       rules: {
         name: [
           v => !!(v && v.trim()) || 'Please enter your name',
           v => (v && v.trim().length >= 2) || 'Name must be at least 2 characters'
         ],
+        // Required, unless quoteForm.phoneOptionalForEmail is on and the
+        // visitor asked for an email reply. A number that is entered must
+        // still be complete.
         phone: [
-          v => !!v || 'Please enter a phone number',
-          v => (v && v.replace(/\D/g, '').length === 10) || 'Phone number must be 10 digits'
+          v => !this.phoneRequired || !!v || 'Please enter a phone number',
+          v => (!v && !this.phoneRequired) || (v && v.replace(/\D/g, '').length === 10) || 'Phone number must be 10 digits'
         ],
         // Email is only required when it's the preferred way to reply
         email: [
@@ -141,6 +155,49 @@ export default {
     comingSoonText () {
       return this.q.comingSoonText ||
         `Online quotes are coming soon — ${this.reachVerb} ${this.site.phoneDisplay} and we'll get right back to you.`
+    },
+    // Optional quoteForm.phoneOptionalForEmail: true makes the phone number
+    // optional when the visitor chooses an email reply (it's still checked
+    // if they type one). Missing: phone is always required, as before.
+    phoneRequired () {
+      return !(this.q.phoneOptionalForEmail === true && this.form.contactMethod === 'Email')
+    },
+    phoneLabel () {
+      return this.phoneRequired ? 'Phone *' : 'Phone (optional)'
+    },
+    // Optional quoteForm.timelineLabel, e.g. 'Timeline': " (optional)" is
+    // added, as on the other optional fields. Missing: the original label.
+    timelineFieldLabel () {
+      return isFilled(this.q.timelineLabel) ? `${this.q.timelineLabel} (optional)` : 'When do you need it done? (optional)'
+    },
+    // Optional quoteForm.reassurance: one line above the send button (what
+    // happens next). Missing: no line.
+    reassurance () {
+      return isFilled(this.q.reassurance) ? this.q.reassurance : ''
+    },
+    // Optional quoteForm.collapseOptional: true tucks the optional fields
+    // (size/budget, timeline, details) under an "Add more details
+    // (optional)" toggle, so the form starts short. Missing: all shown.
+    collapseOptional () {
+      return this.q.collapseOptional === true
+    },
+    // Optional quoteForm.headingImage: a small decorative image (about 48px)
+    // in the section heading, e.g. a mascot. Missing: no image.
+    headingImage () {
+      return asset(this.q.headingImage)
+    },
+    // Fixed wording, overridable through ui.text (see uiText)
+    text () {
+      const t = (key, fallback, allowEmpty = false) => uiText(this.site, key, fallback, { allowEmpty })
+      return {
+        lead: t('quote.lead', 'Tell us about your project and we\'ll get back to you.'),
+        successSooner: t('quote.successSooner', 'Need to reach us sooner?'),
+        phoneHint: t('quote.phoneHint', 'So we can call or text you back', true),
+        messageHint: t('quote.messageHint', 'What needs doing, rough sizes, anything we should know', true),
+        privacy: t('quote.privacy', 'We only use your details to reply to your request.'),
+        textUs: t('quote.textUs', 'Text us'),
+        moreDetails: t('quote.moreDetails', 'Add more details (optional)')
+      }
     }
   },
 
@@ -152,12 +209,24 @@ export default {
         }, CAPTCHA_LOAD_TIMEOUT)
       }
     },
-    // Re-check the email field when the preferred contact method changes
+    // Re-check the email (and phone) fields when the preferred contact method changes
     'form.contactMethod' () {
       this.$nextTick(() => {
         if (this.$refs.email) this.$refs.email.validate()
+        if (this.q.phoneOptionalForEmail === true && this.$refs.phone && this.form.phone) this.$refs.phone.validate()
       })
+    },
+    // quoteForm.saveDraft: keep a copy of the half-filled form for this tab
+    form: {
+      deep: true,
+      handler () {
+        this.saveDraft()
+      }
     }
+  },
+
+  created () {
+    this.restoreDraft()
   },
 
   mounted () {
@@ -182,6 +251,70 @@ export default {
   },
 
   methods: {
+    /**
+     * The tab's sessionStorage, or null when drafts are off
+     * (quoteForm.saveDraft not true) or storage is blocked (some private
+     * browsing modes throw on access)
+     * @returns {Storage|null}
+     */
+    draftStore () {
+      if (this.q.saveDraft !== true) return null
+      try {
+        return window.sessionStorage || null
+      } catch (error) {
+        return null
+      }
+    },
+
+    /** Saves the visitor's entries (never the honeypot or photos) */
+    saveDraft () {
+      const store = this.draftStore()
+      if (!store) return
+      const draft = {}
+      DRAFT_FIELDS.forEach(key => { draft[key] = this.form[key] })
+      try {
+        store.setItem(DRAFT_KEY, JSON.stringify(draft))
+      } catch (error) {
+        // Storage full or blocked: the form still works, it just won't survive a reload
+      }
+    },
+
+    /**
+     * Puts a saved draft back after a reload. Only known fields with text
+     * values are taken, so a stale or tampered draft can't add anything.
+     * Opens the optional-details toggle if the draft filled any of them.
+     */
+    restoreDraft () {
+      const store = this.draftStore()
+      if (!store) return
+      let draft
+      try {
+        draft = JSON.parse(store.getItem(DRAFT_KEY) || 'null')
+      } catch (error) {
+        draft = null
+      }
+      if (!draft || typeof draft !== 'object') return
+      DRAFT_FIELDS.forEach(key => {
+        if (typeof draft[key] === 'string') this.form[key] = draft[key]
+      })
+      this.detailsOpen = !!(this.form.projectSize || this.form.timeline || this.form.message)
+    },
+
+    clearDraft () {
+      const store = this.draftStore()
+      if (!store) return
+      try {
+        store.removeItem(DRAFT_KEY)
+      } catch (error) {
+        // Nothing to clear
+      }
+    },
+
+    // <details> reports its own open/closed state; keep it in step
+    onDetailsToggle (event) {
+      this.detailsOpen = event.target.open
+    },
+
     formatPhone () {
       if (this.form.phone) this.form.phone = formatPhoneInput(this.form.phone)
     },
@@ -271,10 +404,19 @@ export default {
         return
       }
 
-      // Validate every field; move focus to the first that needs fixing
+      // Validate every field; move focus to the first that needs fixing.
+      // A field tucked inside the closed optional-details toggle can't take
+      // focus, so the toggle opens first.
       if (!this.$refs.form.validate()) {
         const firstInvalid = this.$refs.form.inputs.find(input => input.hasError)
-        if (firstInvalid) firstInvalid.focus()
+        if (firstInvalid) {
+          const details = this.$refs.more
+          if (details && !details.open && firstInvalid.$el && details.contains(firstInvalid.$el)) {
+            this.detailsOpen = true
+            await this.$nextTick()
+          }
+          firstInvalid.focus()
+        }
         return
       }
 
@@ -341,6 +483,10 @@ export default {
       this.status = 'success'
       this.form = emptyForm()
       this.photos = []
+      this.detailsOpen = false
+      // Sent: nothing to restore any more (the watcher above re-saves the
+      // empty form first, so the stored copy is removed after it)
+      this.$nextTick(() => this.clearDraft())
       if (this.$refs.form) this.$refs.form.resetValidation()
       this.resetCaptcha()
       // Move focus to the confirmation so keyboard and screen reader users
@@ -522,6 +668,63 @@ export default {
   font-size: 0.9375rem;
 }
 
+/* quoteForm.headingImage: sits in the title line, before the words */
+.heading-image {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+/* quoteForm.reassurance: centred above the send button, in body text */
+.reassurance {
+  margin: 0;
+  max-width: 60ch;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* quoteForm.collapseOptional: the toggle is a full-width, 48px row with a
+   visible chevron that turns when open */
+.more {
+  margin: 0 0 20px;
+}
+
+.more__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 4px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-text);
+  list-style: none;
+}
+
+.more__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.more__toggle::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.more[open] > .more__toggle::before {
+  transform: rotate(45deg);
+}
+
+.more__fields {
+  padding-top: 12px;
+}
+
 /* Small phones: Google's widget is a fixed 304px, so scale it to fit */
 @media (max-width: 360px) {
   .captcha {
@@ -534,9 +737,23 @@ export default {
 <template>
   <section id="quote" class="section section--surface" aria-labelledby="quote-title">
     <div class="container-narrow">
-      <h2 id="quote-title" class="section-title">{{ formTitle }}</h2>
+      <h2 id="quote-title" class="section-title">
+        <!-- Optional (quoteForm.headingImage): decorative, the title says it all -->
+        <img
+          v-if="headingImage"
+          class="heading-image"
+          :src="headingImage"
+          alt=""
+          aria-hidden="true"
+          width="48"
+          height="48"
+          loading="lazy"
+          decoding="async"
+        >
+        {{ formTitle }}
+      </h2>
       <p class="section-lead">
-        Tell us about your project and we'll get back to you. Prefer to talk?
+        {{ text.lead }} Prefer to talk?
         Call <a class="text-link" :href="site.phoneHref">{{ site.phoneDisplay }}</a>.
       </p>
 
@@ -551,7 +768,7 @@ export default {
         >
           <h3>Request sent</h3>
           <p>{{ q.successMessage }}</p>
-          <p>Need to reach us sooner? Call <a :href="site.phoneHref">{{ site.phoneDisplay }}</a>.</p>
+          <p>{{ text.successSooner }} Call <a :href="site.phoneHref">{{ site.phoneDisplay }}</a>.</p>
           <p v-if="mode === 'sms'">
             <a class="btn btn--primary" :href="smsPhotosHref">
               <span class="mdi mdi-camera" aria-hidden="true"></span>
@@ -598,7 +815,7 @@ export default {
               </a>
               <a v-if="site.smsHref" class="btn btn--outline" :href="site.smsHref">
                 <span class="mdi mdi-message-text" aria-hidden="true"></span>
-                Text us
+                {{ text.textUs }}
               </a>
             </div>
           </div>
@@ -615,14 +832,15 @@ export default {
               required
             ></v-text-field>
             <v-text-field
+              ref="phone"
               v-model="form.phone"
-              label="Phone *"
+              :label="phoneLabel"
               type="tel"
               outlined
               :rules="rules.phone"
               autocomplete="tel-national"
-              required
-              hint="So we can call or text you back"
+              :required="phoneRequired"
+              :hint="text.phoneHint"
               @input="formatPhone"
             ></v-text-field>
           </div>
@@ -668,7 +886,11 @@ export default {
             ></v-text-field>
           </div>
 
-          <div class="row-2">
+          <!-- Default layout: project type and size side by side, then
+               timeline and details. With quoteForm.collapseOptional, project
+               type takes the row and the three optional fields sit inside
+               a closed "Add more details (optional)" toggle. -->
+          <div :class="{ 'row-2': !collapseOptional }">
             <v-select
               v-model="form.projectType"
               :items="q.projectTypes"
@@ -679,7 +901,7 @@ export default {
               :menu-props="{ offsetY: true }"
             ></v-select>
             <v-select
-              v-if="q.projectSizes && q.projectSizes.length"
+              v-if="!collapseOptional && q.projectSizes && q.projectSizes.length"
               v-model="form.projectSize"
               :items="q.projectSizes"
               :label="sizeFieldLabel"
@@ -689,26 +911,70 @@ export default {
             ></v-select>
           </div>
 
-          <v-select
-            v-if="q.timelines && q.timelines.length"
-            v-model="form.timeline"
-            :items="q.timelines"
-            label="When do you need it done? (optional)"
-            outlined
-            clearable
-            :menu-props="{ offsetY: true }"
-          ></v-select>
+          <template v-if="!collapseOptional">
+            <v-select
+              v-if="q.timelines && q.timelines.length"
+              v-model="form.timeline"
+              :items="q.timelines"
+              :label="timelineFieldLabel"
+              outlined
+              clearable
+              :menu-props="{ offsetY: true }"
+            ></v-select>
 
-          <v-textarea
-            v-model="form.message"
-            label="Project details (optional)"
-            outlined
-            auto-grow
-            rows="4"
-            :counter="messageMax"
-            :rules="rules.message"
-            hint="What needs doing, rough sizes, anything we should know"
-          ></v-textarea>
+            <v-textarea
+              v-model="form.message"
+              label="Project details (optional)"
+              outlined
+              auto-grow
+              rows="4"
+              :counter="messageMax"
+              :rules="rules.message"
+              :hint="text.messageHint"
+            ></v-textarea>
+          </template>
+
+          <!-- Native <details>: keyboard and screen-reader friendly, and
+               works without any extra script -->
+          <details
+            v-else
+            ref="more"
+            class="more"
+            :open="detailsOpen"
+            @toggle="onDetailsToggle"
+          >
+            <summary class="more__toggle">{{ text.moreDetails }}</summary>
+            <div class="more__fields">
+              <v-select
+                v-if="q.projectSizes && q.projectSizes.length"
+                v-model="form.projectSize"
+                :items="q.projectSizes"
+                :label="sizeFieldLabel"
+                outlined
+                clearable
+                :menu-props="{ offsetY: true }"
+              ></v-select>
+              <v-select
+                v-if="q.timelines && q.timelines.length"
+                v-model="form.timeline"
+                :items="q.timelines"
+                :label="timelineFieldLabel"
+                outlined
+                clearable
+                :menu-props="{ offsetY: true }"
+              ></v-select>
+              <v-textarea
+                v-model="form.message"
+                label="Project details (optional)"
+                outlined
+                auto-grow
+                rows="4"
+                :counter="messageMax"
+                :rules="rules.message"
+                :hint="text.messageHint"
+              ></v-textarea>
+            </div>
+          </details>
 
           <!-- Photos: attached in the browser ('emailjs') or texted ('sms') -->
           <PhotoPicker
@@ -754,6 +1020,8 @@ export default {
           </div>
 
           <div class="actions">
+            <!-- Optional (quoteForm.reassurance): what happens after sending -->
+            <p v-if="reassurance" class="reassurance">{{ reassurance }}</p>
             <!-- Disabled on a preview site that can't send yet; the label
                  says why, and the notice at the top gives the alternative -->
             <button
@@ -768,7 +1036,7 @@ export default {
             <p class="sr-only" aria-live="polite">{{ sending ? 'Sending your request' : '' }}</p>
           </div>
 
-          <p class="privacy muted">We only use your details to reply to your request.</p>
+          <p class="privacy muted">{{ text.privacy }}</p>
         </v-form>
       </div>
     </div>
