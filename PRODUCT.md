@@ -1,0 +1,83 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Owners of small, owner-run businesses in Brevard County, FL: trades, repair shops and local service businesses. They are busy running the business, not technical, and usually find the site on a phone between jobs. Their job: get a website, automation or AI tool that brings in customers or saves them time, without having to learn the technology or manage an agency.
+
+## Product Purpose
+
+madebysadegh.work is the business site for Made By Sadegh, a one-person studio in Palm Bay, FL run by Sadegh Hajiazimi. It sells four services to those owners: websites, business automation (forms, follow-ups, invoicing, scheduling), AI receptionists and assistants, and monthly website care plans.
+
+Success is a qualified Brevard owner getting in touch. Both routes count equally: the "Start a project" form and a direct call or text. Neither is pushed above the other.
+
+## Positioning
+
+Three things, all confirmed by the owner:
+
+- **One person, start to finish.** The person you talk to is the person who builds it. No handoffs, no ticket system.
+- **Manufacturing-software background.** Years building software that tracks machines, parts and production data, where systems have to run reliably every day. That standard is now applied to small businesses.
+- **Local and reachable.** Based in Palm Bay. Call or text directly.
+
+"Every site connects to lead capture, automation or AI" describes what gets built, but the owner didn't pick it as a differentiator. Don't lead with it.
+
+## Operating Context
+
+- Single-page site: hero, services, portfolio, about, service area, project form, contact, footer.
+- Built from the private template `NIZAR22/nizar-starter-site` (Vue 2.7, Vuetify 2.6). All business content lives in `site-config.js`.
+- Hosted on GitHub Pages at https://madebysadegh.work.
+- Quote requests go out through EmailJS, protected by reCAPTCHA v2. The owner gets a notification and the customer gets an auto-reply.
+
+## Capabilities and Constraints
+
+- **Service area: Brevard County only.** The towns: Palm Bay, Melbourne, West Melbourne, Malabar, Viera, Rockledge, Cocoa, Satellite Beach, Indialantic, Melbourne Beach, Titusville.
+  - Never claim work anywhere else: no "anywhere in the U.S.", "and beyond", "nationwide", "across the country" or "worldwide".
+  - `tests/unit/build/positioning.spec.js` enforces this.
+- **Tech services only.** No handyman or home-services wording (same test).
+- **Never claim to be licensed, insured or a contractor.**
+- **Privacy:** the owner's home street never appears. The project form doesn't ask for the customer's street address.
+- **Template components are shared with client sites.**
+  - Layout, component or styling changes need the owner's approval first.
+  - Any new config key is optional: when it's missing, the site renders exactly as before.
+  - Every new key is tested both ways and listed in `TEMPLATE-CHANGES.md`.
+- **Launch:** the site is a noindex preview until the owner says "launch" (`launchReady` in `site-config.js`).
+- **Undecided:**
+  - "From" prices for the Starter Website and Automation services
+  - Social links
+  - The headshot (a badge logo stands in for it)
+  - Whether to add a live demo section
+
+## Brand Commitments
+
+- **Name:** Made By Sadegh. **Tagline:** "Made to work."
+- **Logo:** an orbit/badge mark ("Space Coast, FL"). Its orbit motif appears faintly behind the hero.
+- **Voice:**
+  - First person singular ("I build…", "I'll tell you straight").
+  - Plain, direct and local.
+  - No agency "we", no hype.
+
+## Evidence on Hand
+
+- **Portfolio** (`public/images/portfolio/`):
+  - Southern and Sons Small Engine Repair (southernandsons.com): a real client site, kept up on a care plan.
+  - A Palm Bay lawn-care site, labelled as a concept site, not a client project.
+  - Luke's Handyman & Remodeling is pending until his site is live.
+- **One confirmed price:** Website Care Plan, $150/month including 2 hours of updates and changes; extra time $75/hour; month to month.
+- **Not yet available:** testimonials, reviews, ratings, client results, stats and years-of-experience figures. Never invent any of these. The reviews section stays off until real ones arrive.
+
+## Product Principles
+
+1. **Truth over polish.** Every claim on the page is one the owner can stand behind. Missing facts stay missing until they're real.
+2. **Talk to a busy owner.** Plain words, quick to scan on a phone, and the next step is always one tap away.
+3. **The person is the product.** Sadegh himself, his background and his reachability are the reasons to choose him; the page should make him present.
+4. **Local means Brevard.** Every location reference points to Brevard County, and only there.
+5. **Leave the template intact for clients.** Improvements to this site must not change how client sites render.
+
+## Accessibility & Inclusion
+
+`npm run check` enforces WCAG contrast. Keyboard-usable controls and correct heading structure (no empty headings) are expected, and the unit tests cover them.
