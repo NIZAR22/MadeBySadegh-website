@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!--
+      Not-found page. GitHub Pages serves 404.html (with a 404 status) for
+      any address that doesn't exist. It's a plain static file, not part of
+      the Vue app, so it stays tiny and works even if the app's scripts fail.
+      Paths start with "/" because this page can be served at any depth.
+      Colours and fonts follow DESIGN.md: navy on cream, Bowlby One SC for
+      the heading and the button.
+    -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0F2A44">
+    <title>Page not found | Made By Sadegh</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&display=swap">
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+        box-sizing: border-box;
+        background: #F4ECD8;
+        color: #0F2A44;
+        font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      main {
+        max-width: 34rem;
+      }
+
+      img {
+        display: block;
+        width: min(220px, 55vw);
+        height: auto;
+        margin: 0 auto 24px;
+      }
+
+      h1 {
+        margin: 0 0 28px;
+        font-family: 'Bowlby One SC', Impact, sans-serif;
+        font-weight: 400;
+        font-size: clamp(1.75rem, 1.25rem + 2vw, 2.25rem);
+        line-height: 1.15;
+        text-wrap: balance;
+      }
+
+      /* The site's ink button: navy text on rocket orange (4.81:1), navy outline and offset shadow */
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px 24px;
+        border: 3px solid #0F2A44;
+        border-radius: 999px;
+        background: #F26B1D;
+        color: #0F2A44;
+        box-shadow: 4px 4px 0 #0F2A44;
+        font-family: 'Bowlby One SC', Impact, sans-serif;
+        font-size: 1rem;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+
+      a:hover,
+      a:focus-visible {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0 #0F2A44;
+      }
+
+      a:focus-visible {
+        outline: 3px solid #0F2A44;
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        a {
+          transition: none;
+        }
+
+        a:hover,
+        a:focus-visible {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- Decorative: the heading says what happened -->
+      <img src="/images/orbit-full.svg" alt="" width="360" height="440">
+      <h1>This page drifted out of orbit.</h1>
+      <a href="/">Back to the homepage</a>
+    </main>
+  </body>
+</html>

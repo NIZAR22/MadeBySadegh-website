@@ -53,6 +53,17 @@ typography:
     fontSize: "clamp(1.75rem, 1.25rem + 2vw, 2.5rem)"
     fontWeight: 400
     lineHeight: 1.2
+  button-compact:
+    fontFamily: "Bowlby One SC, Impact, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "0.02em"
+  portfolio-title:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.1875rem"
+    fontWeight: 700
+    lineHeight: 1.35
   lead:
     fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "1.25rem"
@@ -215,8 +226,8 @@ Every font size on the site is one of these. Sizes are in rem (1rem = 16px).
 |---|---|---|---|---|
 | Display | Bowlby One SC | clamp(2.25rem, 1.5rem + 3.2vw, 3.5rem): 36px on phones up to 56px on desktop | 1.1 | The hero H1 only |
 | Headline | Bowlby One SC | clamp(1.75rem, 1.25rem + 2vw, 2.25rem): 28–36px | 1.15 | Section titles (H2) |
-| Title | Bowlby One SC | 1.25rem (20px) | 1.2 | Card names, group headings (H3), the footer business name |
-| Button | Bowlby One SC | 1rem (16px) | 1.1 | Every button |
+| Title | Bowlby One SC | 1.25rem (20px) | 1.2 | Service card names, the "why choose" point titles, group headings (H3), the footer business name. Portfolio titles stay in Inter 700 at 1.1875rem, because they can be a whole phrase. |
+| Button | Bowlby One SC | 1rem (16px); 0.9375rem (15px) for large buttons on screens 420px and narrower | 1.1 | Every button. The step down keeps "Call or text (407) 873-8425" on one line in a full-width phone button. |
 | Label | Bowlby One SC | 0.875rem (14px) | 1.2 | Desktop menu links, filter chips, the portfolio "Concept" label, the header wordmark's small line |
 | Tagline | Yellowtail | clamp(1.75rem, 1.25rem + 2vw, 2.5rem): 28–40px | 1.2 | The hero tagline "Made to work." only |
 | Lead | Inter 400 | 1.25rem (20px) | 1.5 | Hero sub line and section leads, in Slate Muted |
@@ -241,7 +252,7 @@ Icons are sized separately from text: 1.5rem (24px) inline and in buttons, and 3
 
 One long page in this order: hero, services, portfolio, why choose, about, service area, project form, contact, footer. Content sits in a centred container up to 1160px wide with 16px side gutters. Sections have 64px vertical padding (48px at 600px and below) and alternate between cream and paper.
 
-The hero has two columns on desktop: text on the left, the retro badge art on the right. On phones the art shows small above the H1, or is hidden. The header must never clip it (checked at 1440px).
+The hero has two columns on desktop: text on the left, the retro badge art on the right. On phones (below 768px) the art is hidden, so both hero buttons fit on the first screen at 390 x 844; the header icon carries the brand there. The header must never clip it (checked at 1440px).
 
 Section heads are centred: a Bowlby title, a teal bar under it, then a lead line. Lists of cards use one responsive grid: as many columns as fit, each at least a set width (280px for services, 220px for the "why choose" points), with 20px gaps. The services grid is capped at two cards per row (`services.maxColumns: 2`), so its four cards show as 2 + 2. Offset shadows must never cause horizontal scrolling. Grids leave room for the 6px shadow on the right and bottom.
 
@@ -257,6 +268,8 @@ Flat and graphic. Depth comes from hard, offset navy shadows with no blur, as if
 - **On navy** (header, footer): the outline and shadow switch to cream, because navy on navy disappears.
 
 ### Named Rules
+**Interaction tints.** Hover backgrounds on navy are 12–15% cream/white, and the open phone menu dims the page with a 50% black scrim. These are states, not colours of the system.
+
 **The Off-Register Rule.** Shadows are solid navy, offset down and right, with no blur. No soft shadows, glows, glass or gradients.
 
 ## Shapes
@@ -315,7 +328,7 @@ Sticker-like, with a large tap area.
 - **Phones and tablets:** a round menu button opens a drawer. The drawer offers Call and Text side by side. A floating round call button, at least 44px, sits in a corner and never covers headings or text.
 
 ### Section Title Bar
-Every section title is followed by a 64 × 4px Atomic Teal bar with 2px corners, centred 14px below it. An optional mustard sparkle may sit beside a title if it doesn't look busy.
+Every section title is followed by a 64 × 4px Atomic Teal bar with 2px corners, centred 14px below it. The optional mustard sparkle beside titles (theme.headingOrnament) is off: with the teal bar, the hero badge and the form avatar, it was one decoration too many.
 
 ### Mascot
 Orbit, the robot mascot, appears only in these places:

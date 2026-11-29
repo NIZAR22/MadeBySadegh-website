@@ -63,12 +63,17 @@ const SITE = {
   // is printed right next to the logo; repeating it would make screen readers
   // announce the name twice.
   // The header slot is a 40x40 square beside the business name, on navy.
-  // logo.svg is "3 Icon/MadeBySadegh-icon-circle.svg": its orange ring reads
-  // on the navy header.
-  logo: { src: 'images/logo.svg', alt: '' },
-  // Footer badge (optional key, see TEMPLATE-CHANGES.md): the dark-background
-  // badge, since the footer is navy. alt empty: the name is printed below it.
-  footerLogo: { src: 'images/footer-badge.svg', alt: '' },
+  // retro-app-icon.svg is the retro set's "3 Icon/MBS-retro-app-icon.svg"
+  // (orange rounded square, navy rocket): it reads on the navy header.
+  logo: { src: 'images/retro-app-icon.svg', alt: '' },
+  // Footer badge (optional key, see TEMPLATE-CHANGES.md): the retro badge
+  // ("1 Badge/MBS-retro-badge.svg"), whose mustard starburst reads on the
+  // navy footer. alt empty: the name is printed below it.
+  footerLogo: { src: 'images/retro-badge.svg', alt: '' },
+  // Extra icons (optional key, see TEMPLATE-CHANGES.md): the 32px PNG
+  // favicon and the 512px app icon for site.webmanifest. favicon.ico,
+  // favicon.svg and apple-touch-icon.png in public/ are the retro set's too.
+  icons: { favicon32: 'favicon-32.png', appIcon512: 'images/app-icon-512.png' },
 
   // ---- Contact ----
   phoneDisplay: '(407) 873-8425',
@@ -140,7 +145,7 @@ const SITE = {
     // About 150 characters: services, area and the call to action
     description: 'Websites that bring in leads, automation that saves hours, and AI receptionists for small businesses. Based in Palm Bay, serving Brevard County.',
     // 1200x630 image in public/images/ for Facebook, texts and other link previews
-    // Navy card: dark-background horizontal logo + "Websites · Automation · AI"
+    // Cream card: retro badge on the left, retro wordmark on the right
     ogImage: 'images/og-image.jpg'
   },
   // Schema.org type for the search-engine data. Must match what the business
@@ -173,24 +178,89 @@ const SITE = {
   // scripts/check-site.ps1 checks these pairs against WCAG AA (4.5:1):
   // text and muted on background and surface, onPrimary on primary,
   // onAccent on accent, and accentText on background and surface.
-  // Colours from the Made By Sadegh logo. Measured ratios: onPrimary/primary
-  // 14.63, onAccent/accent 4.81, accentText 4.82 (background) / 5.18
-  // (surface), text 13.63+, muted 8.46+.
+  // Retro "Space Coast '62" palette (DESIGN.md). Measured ratios:
+  // onPrimary/primary 12.43, onAccent/accent 4.81, accentText 5.27
+  // (background) / 6.09 (surface), text 12.43+, muted 7.71+.
   theme: {
-    primary: '#0F2A44', // Navy: header, footer, primary buttons
-    onPrimary: '#FFFFFF', // Text on primary
-    accent: '#F26B1D', // Orange: buttons and accents only (use with onAccent text only)
-    // Navy, not white: navy on this orange is 4.81:1 (passes AA), white is 3.05:1 (fails)
+    primary: '#0F2A44', // Navy: header, footer, outlines, text
+    onPrimary: '#F4ECD8', // Cream text on navy
+    accent: '#F26B1D', // Rocket orange: buttons only (with onAccent text only)
+    // Navy, not white: navy on this orange is 4.81:1 (passes AA), paper is 2.99:1 (fails)
     onAccent: '#0F2A44',
-    // Darker orange for links and small text; #F26B1D itself is too light on white
-    accentText: '#C2410C',
-    background: '#F7F7F4', // Page background
-    surface: '#FFFFFF', // Cards and alternating sections
+    // Rust for links, the hero tagline and small accent text. #A83F16 rather
+    // than the style guide's #B8461A (4.54:1 on cream) for a safer margin.
+    accentText: '#A83F16',
+    background: '#F4ECD8', // Cream page background
+    surface: '#FFFDF7', // Paper: cards and alternating sections
     text: '#0F2A44', // Body text
     muted: '#3B4A5A', // Secondary text
-    headingFont: 'Space Grotesk', // Any Google Fonts family name
-    bodyFont: 'Inter'
+    headingFont: 'Bowlby One SC', // Headings, buttons and short labels only
+    bodyFont: 'Inter', // Everything people read
+    // Optional keys (see TEMPLATE-CHANGES.md, "Retro restyle keys"):
+    // Bowlby One SC only exists at 400; asking Google for 500-700 would
+    // fail the whole font request, and the browser would fake a bold
+    headingWeight: 400,
+    // The hero tagline "Made to work." only
+    accentFont: 'Yellowtail',
+    // Closer to Bowlby's heavy shape than the template's Arial Narrow, and
+    // no Arial anywhere on the site (DESIGN.md: Arial is for emails only)
+    fontFallbacks: { heading: 'Impact, sans-serif', body: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
+    // Decoration only, never text: mustard (active-menu underline, footer
+    // edge, sparkles) and teal (section title bars, trust-point bullets)
+    decorative: '#E8B04B',
+    decorativeAlt: '#2E8C88',
+    // Navy outline + hard offset shadow on buttons and cards
+    buttonStyle: 'ink',
+    cardStyle: 'ink',
+    // Navy ring on light backgrounds, cream on navy: orange fails 3:1 on cream
+    focusRing: 'contrast',
+    // Body text 17px+, Bowlby labels 14px+ (DESIGN.md reading rules)
+    typeScale: 'readable'
   },
+
+  // ---- Phone menu ----
+  // Optional key (see TEMPLATE-CHANGES.md): a Text button beside Call Now
+  // in the drawer, so texting is one tap away on a phone
+  menu: { textButton: true },
+
+  // ---- Wording ----
+  // Optional key (see TEMPLATE-CHANGES.md): the components' fixed wording in
+  // the first person, because this is a one-person business (PRODUCT.md:
+  // "I" and "me", never "we" or "us"). '' hides a small line.
+  ui: {
+    text: {
+      'fab.callLabel': 'Call Sadegh at {phone}',
+      'hero.trustLabel': 'Why customers choose me',
+      'contact.title': 'Contact Me',
+      'contact.callTitle': 'Call Me',
+      // "Click to call" is wrong on a phone, where people tap
+      'contact.callHint': '',
+      'contact.textLink': 'or text me',
+      'contact.emailTitle': 'Email Me',
+      // Was "We come to you": web and automation work is remote
+      'contact.locationValue': '',
+      'quote.lead': 'Tell me about your project and I\'ll get back to you within 1 business day.',
+      'quote.successSooner': 'Need to reach me sooner?',
+      'quote.phoneHint': 'So I can call or text you back',
+      'quote.messageHint': 'What needs doing, anything I should know',
+      'quote.privacy': 'I only use your details to reply to your request.',
+      'quote.textUs': 'Text me'
+    }
+  },
+
+  // ---- Page order ----
+  // Optional key (see TEMPLATE-CHANGES.md): the work right after the
+  // services, so proof comes before the longer sections. 'why' gives the
+  // "why choose" point its own section here.
+  layout: {
+    sectionOrder: ['services', 'gallery', 'why', 'about', 'serviceArea', 'quoteForm', 'contact']
+  },
+
+  // Optional keys (see TEMPLATE-CHANGES.md): a home-based remote business
+  // needs no map or directions, and the Brevard line and town list are
+  // said once, in the Service Area section
+  contact: { showMap: false, showAreaSummary: false },
+  footer: { showServiceArea: false },
 
   // ---- Menu ----
   // Label and Material Design Icons name for each menu entry, used in the
@@ -228,17 +298,28 @@ const SITE = {
   // ---- Content ----
   hero: {
     h1: 'Websites that work as hard as you do.',
-    sub: 'I build websites for small businesses that bring in leads, automate the busywork, and answer customers with AI, all from one local developer in Palm Bay, FL.',
+    // Optional key (see TEMPLATE-CHANGES.md): one line under the headline,
+    // in theme.accentFont (Yellowtail)
+    tagline: 'Made to work.',
+    sub: 'A Palm Bay software developer from the manufacturing world, building websites and automation for local businesses.',
     // No photo on this site: an empty value skips the <img> and the dark
-    // overlay, leaving the section's true primary navy behind the headline.
+    // overlay.
     image: '',
-    // Faint orbit motif from the logo, behind the text (optional key)
-    pattern: 'images/hero-orbit.svg',
-    // Optional button overrides (see TEMPLATE-CHANGES.md). secondaryCta
-    // replaces the hero's Call/Text buttons; the floating call button,
-    // drawer and contact cards still offer both.
+    // Optional keys (see TEMPLATE-CHANGES.md): a light cream hero with the
+    // retro badge beside the text (decorative, alt=""), instead of the old
+    // navy hero with a faint orbit pattern behind the text
+    tone: 'light',
+    art: 'images/retro-badge.svg',
+    // Hidden on phones: shown above the headline it pushed the Call or text
+    // button off the first screen at 390x844. The header icon carries the
+    // brand there.
+    artOnPhones: 'hidden',
+    // Optional button overrides (see TEMPLATE-CHANGES.md). Calling or
+    // texting counts as much as the form (PRODUCT.md), so the second button
+    // is the number itself. tel: rather than sms:, because every phone can
+    // call; the drawer, floating button and contact cards also offer texting.
     primaryCta: { label: 'Start a project', href: '#quote', icon: 'mdi-rocket-launch-outline' },
-    secondaryCta: { label: 'See my work', href: '#projects', icon: 'mdi-briefcase-outline' },
+    secondaryCta: { label: 'Call or text (407) 873-8425', href: 'tel:+14078738425', icon: 'mdi-phone' },
     // Short trust points shown under the headline. Licensing (when allowed by
     // the flags above) and the ratings are added automatically after these.
     trustItems: ['Local to Palm Bay', 'One person start to finish', 'Month-to-month care plans']
@@ -246,18 +327,19 @@ const SITE = {
   // Services grid (optional key, see TEMPLATE-CHANGES.md): at most 2 cards
   // per row, so 4 cards show as 2 + 2 instead of 3 + 1 (4 in a row was too
   // cramped at 1280px)
-  services: { maxColumns: 2 },
+  // hideSingleGroupTitle (optional key): the one group's title only repeated
+  // "Services", so it's left out and the service names become the h3s
+  services: { maxColumns: 2, hideSingleGroupTitle: true },
   // Services grouped under headings. icon is a Material Design Icons name.
-  // One group only. Its title can't be empty: ServicesSection always renders
-  // it as an <h3>, and an empty heading is announced to screen readers. It
-  // mirrors the page title rather than implying another kind of service.
+  // One group only; its title isn't shown (services.hideSingleGroupTitle)
+  // but stays filled in case a second group is ever added.
   serviceGroups: [
     {
       title: 'Websites, Automation & AI',
       items: [
-        { name: 'Websites That Work', description: 'Fast, mobile-friendly sites with a lead form that lands in your inbox or CRM.', icon: 'mdi-monitor-cellphone' },
+        { name: 'Websites That Work', description: 'Fast, mobile-friendly sites with a lead form that sends every inquiry straight to your inbox.', icon: 'mdi-monitor-cellphone' },
         { name: 'Business Automation', description: 'Forms, follow-ups, invoicing and scheduling that run on their own.', icon: 'mdi-cog-sync-outline' },
-        { name: 'AI Receptionist & Assistants', description: 'AI that answers calls and questions 24/7 and texts you when it matters.', icon: 'mdi-robot-outline' },
+        { name: 'AI Receptionist & Assistants', description: 'An AI assistant that answers your calls and questions 24/7, takes messages, and texts you when something needs you.', icon: 'mdi-robot-outline' },
         // The template has no pricing section, so the one confirmed price
         // lives in this description. Starter Website and Automation prices
         // aren't set, so they appear nowhere ("custom quote" by default).
@@ -269,15 +351,17 @@ const SITE = {
   servicesFootnote: 'Not sure what you need? Send me a quick description and I\'ll tell you straight.',
   // "Why choose us" points. A licensing point is added automatically only
   // when the licensing flags allow it.
+  // "One Person, Start to Finish" and "Local and Reachable" were cut: they
+  // repeated the hero's trust points, which now appear only in the hero.
   whyChooseUs: [
-    { icon: 'mdi-account-check-outline', title: 'One Person, Start to Finish', description: 'The person you talk to is the person who builds it.' },
-    { icon: 'mdi-cog-sync-outline', title: 'Built to Work', description: 'Every site I build connects to something that saves you time or brings in leads.' },
-    { icon: 'mdi-map-marker-radius-outline', title: 'Local and Reachable', description: 'I\'m in Palm Bay. Call or text me, no ticket system.' }
+    { icon: 'mdi-cog-sync-outline', title: 'Built to Work', description: 'Every site I build connects to something that saves you time or brings in leads.' }
   ],
   // Section wording for the gallery (optional keys, see TEMPLATE-CHANGES.md)
   gallery: {
     title: 'Portfolio',
-    lead: 'Live sites I\'ve built. Each one opens in a new tab.'
+    lead: 'Live sites I\'ve built. Each one opens in a new tab.',
+    // Optional key: every project is a Website, so the label said nothing
+    hideSingleCategory: true
   },
   // Before/after photos: 1200x900 (4:3) JPEGs in public/images/projects/.
   // category drives the filter buttons; alt describes the job, and the slider
@@ -288,18 +372,7 @@ const SITE = {
   // screenshot card. Descriptions say only what was built: no results,
   // numbers or invented outcomes.
   projects: [
-    {
-      // A concept site, not a client project: worded so it never implies
-      // the business hired Made By Sadegh.
-      title: 'Concept site for a Palm Bay lawn-care business',
-      category: 'Website',
-      description: 'Website, quote form and an AI receptionist plan.',
-      // The GitHub Pages build, not trulawnsfl.com: that domain serves a
-      // separate WordPress site, not this one.
-      url: 'https://nizar22.github.io/TruLawns-website/',
-      image: 'images/portfolio/01-tru-lawns.jpg',
-      alt: 'Homepage of a concept site for a Palm Bay lawn-care business'
-    },
+    // The real client first: the strongest proof for a repair-shop owner
     {
       title: 'Southern and Sons Small Engine Repair',
       category: 'Website',
@@ -307,17 +380,38 @@ const SITE = {
       url: 'https://southernandsons.com',
       image: 'images/portfolio/02-southern-and-sons.jpg',
       alt: 'Southern and Sons Small Engine Repair homepage'
+    },
+    {
+      // A concept site, not a client project: worded so it never implies
+      // the business hired Made By Sadegh.
+      title: 'Concept site for a Palm Bay lawn-care business',
+      // Visible tag (optional key), so the screenshot alone can't read as a client
+      label: 'Concept',
+      category: 'Website',
+      description: 'Website, quote form and an AI receptionist plan.',
+      // The GitHub Pages build, not trulawnsfl.com: that domain serves a
+      // separate WordPress site, not this one.
+      url: 'https://nizar22.github.io/TruLawns-website/',
+      image: 'images/portfolio/01-tru-lawns.jpg',
+      alt: 'Homepage of a concept site for a Palm Bay lawn-care business'
     }
     // TODO: add Luke's Handyman & Remodeling once nizar22.github.io/LukesRemodeling-website/ is live and not a noindex preview (it returned 404 on 2026-11-24). His business name contains "Handyman", so also add that exact title to ALLOWED_TITLES in tests/unit/build/positioning.spec.js, or the test fails.
   ],
   // Owner photo: 800x1000 (4:5) JPEG. Blank lines in text start new paragraphs.
   about: {
-    // Badge logo on white, 800x1000, standing in for a photo.
-    photo: 'images/about-badge.jpg', // TODO: replace with headshot (800x1000 JPEG)
+    // Orbit, the mascot, instead of a headshot (owner's decision). photoAlt
+    // (optional key) says what it really is, never "a photo of Sadegh".
+    photo: 'images/orbit-full.svg',
+    photoAlt: 'Orbit, the Made By Sadegh robot mascot',
+    // Optional key: a small illustration, after the text on phones, so
+    // Sadegh's own words come before the robot
+    photoStyle: 'mascot',
     // Draft from the owner; he'll edit it.
     text: 'I\'m Sadegh. I\'ve spent years building software for manufacturing, the systems that track machines, parts and production data, so I know what it takes to make technology run reliably day after day.\n\n' +
       'Now I bring that to small businesses on the Space Coast: websites that bring in customers, automations that cut out busywork, and AI tools that answer when you can\'t.',
-    badges: ['Software Developer', 'Palm Bay Local', 'Made to work.']
+    // "Made to work." is a tagline, not a credential, and "Palm Bay Local"
+    // repeated the hero's "Local to Palm Bay"
+    badges: ['Software Developer']
   },
   // Verbatim reviews only. source must match a ratings[].source to share its badge.
   // Empty until real testimonials arrive (modules.reviews is off).
@@ -352,6 +446,19 @@ const SITE = {
     // No street address field (optional key, see TEMPLATE-CHANGES.md): web
     // and automation work doesn't need the customer's street. City is enough.
     showAddress: false,
+    // Optional keys (see TEMPLATE-CHANGES.md):
+    // what happens next, right above the send button
+    reassurance: 'I reply within 1 business day. Every project is quoted up front, no surprises.',
+    // Budget, timeline and details under "Add more details (optional)"
+    collapseOptional: true,
+    // Fits at 390px; the form adds " (optional)"
+    timelineLabel: 'Timeline',
+    // A half-filled form survives a reload (this browser tab only)
+    saveDraft: true,
+    // No phone number needed from someone who asked for an email reply
+    phoneOptionalForEmail: true,
+    // Orbit's avatar beside the section title (decorative)
+    headingImage: 'images/orbit-avatar.svg',
     comingSoonText: 'Online requests are coming soon — call, text or email me at madebysadegh@gmail.com.',
     projectSizes: ['Under $1,000', '$1,000–$3,000', '$3,000+', 'Not sure yet'], // Empty hides the field.
     timelines: ['ASAP', 'Within a month', '1-3 months', 'Just planning'], // Empty hides the field.

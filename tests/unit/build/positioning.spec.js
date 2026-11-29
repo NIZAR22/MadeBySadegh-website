@@ -11,9 +11,22 @@
  *   2. everything build/site-build.js generates from it: the <head> tags,
  *      the <noscript> fallback in public/index.html, JSON-LD and llms.txt,
  *      with launch forced on so the launch-only output is built too
+ *   3. the page sections rendered with it, which catches fixed wording
+ *      inside the components (e.g. the contact card's "We come to you")
  * CI runs the unit tests before building, so this can't read dist/.
  */
+import { mount, createLocalVue } from '@vue/test-utils'
+import Vuetify from 'vuetify'
 import { pageHead, structuredDataScript, llmsTxt, robotsTxt } from '../../../build/site-build'
+import HeroSection from '@/components/HeroSection.vue'
+import ServicesSection from '@/components/ServicesSection.vue'
+import WhyChooseSection from '@/components/WhyChooseSection.vue'
+import GallerySection from '@/components/GallerySection.vue'
+import AboutSection from '@/components/AboutSection.vue'
+import ServiceAreaSection from '@/components/ServiceAreaSection.vue'
+import QuoteForm from '@/components/QuoteForm.vue'
+import ContactSection from '@/components/ContactSection.vue'
+import SiteFooter from '@/components/SiteFooter.vue'
 
 const fs = require('fs')
 const path = require('path')
@@ -29,7 +42,9 @@ const FORBIDDEN = [
   /\band beyond\b/i,
   /\bnationwide\b/i,
   /\bacross the (?:country|nation)\b/i,
-  /\bworldwide\b/i
+  /\bworldwide\b/i,
+  // Home-services leftover: this business works remotely and never visits
+  /\bwe come to you\b/i
 ]
 
 /**
@@ -85,7 +100,7 @@ describe('positioning: tech-only, Brevard County only', () => {
       'Handyman Repairs', 'Home Services', 'home service', 'Home-Services',
       'clients anywhere in the U.S.', 'anywhere in the US', 'Anywhere in the U.S',
       'Brevard County and beyond', 'Nationwide service', 'across the country',
-      'across the nation', 'Worldwide'
+      'across the nation', 'Worldwide', 'We come to you', 'we come to YOU'
     ].forEach(text => {
       expect(forbiddenIn(text)).not.toEqual([])
     })
@@ -95,7 +110,7 @@ describe('positioning: tech-only, Brevard County only', () => {
     ;[
       'Website Care Plans', 'Proudly serving small businesses across Brevard County.',
       'Contact Us', 'Call or text us anywhere in Palm Bay', 'Beyond the basics',
-      'Text them straight to us.'
+      'Text them straight to us.', 'Come to us', 'we come back to you'
     ].forEach(text => {
       expect(forbiddenIn(text)).toEqual([])
     })
@@ -119,6 +134,24 @@ describe('positioning: tech-only, Brevard County only', () => {
     }
     const hits = Object.keys(outputs)
       .map(name => ({ name, found: forbiddenIn(withoutAllowed(outputs[name])) }))
+      .filter(({ found }) => found.length)
+      .map(({ name, found }) => `${name}: ${found.join(', ')}`)
+    expect(hits).toEqual([])
+  })
+
+  it('no rendered section contains it (fixed wording inside the components)', () => {
+    const localVue = createLocalVue()
+    const sections = { HeroSection, ServicesSection, WhyChooseSection, GallerySection, AboutSection, ServiceAreaSection, QuoteForm, ContactSection, SiteFooter }
+    const hits = Object.keys(sections)
+      .map(name => {
+        const wrapper = mount(sections[name], {
+          localVue,
+          vuetify: new Vuetify(),
+          propsData: { site: SITE },
+          stubs: { VueRecaptcha: true, PhotoPicker: true }
+        })
+        return { name, found: forbiddenIn(withoutAllowed(wrapper.text())) }
+      })
       .filter(({ found }) => found.length)
       .map(({ name, found }) => `${name}: ${found.join(', ')}`)
     expect(hits).toEqual([])
