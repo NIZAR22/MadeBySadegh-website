@@ -12,6 +12,16 @@
         ],
         "createdAt": "2026-11-29T05:20:21.047Z",
         "reason": "user specified Arial 14px for the EmailJS details_html table; HTML email needs a web-safe font. Scoped to the email builder and its test."
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#5b616b",
+        "files": [
+          "src/utils/quoteEmail.js",
+          "tests/unit/utils/quoteEmail.spec.js"
+        ],
+        "createdAt": "2026-11-29T05:29:07.234Z",
+        "reason": "User-specified label colour for the EmailJS details_html table (HTML email only, DESIGN.md Email Exception Rule). Scoped to the email builder and its test."
       }
     ]
   }

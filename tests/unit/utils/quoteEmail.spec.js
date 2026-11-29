@@ -105,7 +105,7 @@ describe('detailsHtml', () => {
     expect(labelStyle).toContain('color:#5B616B')
     expect(valueStyle).toContain('color:#0F2A44')
     ;[labelStyle, valueStyle].forEach(style => {
-      expect(style).toMatch(/font-family:Arial/)
+      expect(style).toContain('font-family:Arial,Helvetica,sans-serif')
       expect(style).toContain('font-size:14px')
       expect(style).toMatch(/padding:6px /)
     })
