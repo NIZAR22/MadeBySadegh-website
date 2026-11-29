@@ -240,6 +240,10 @@ const SITE = {
     // the flags above) and the ratings are added automatically after these.
     trustItems: ['Local to Palm Bay', 'One person start to finish', 'Month-to-month care plans']
   },
+  // Services grid (optional key, see TEMPLATE-CHANGES.md): at most 2 cards
+  // per row, so 4 cards show as 2 + 2 instead of 3 + 1 (4 in a row was too
+  // cramped at 1280px)
+  services: { maxColumns: 2 },
   // Services grouped under headings. icon is a Material Design Icons name.
   // Tech first: it's the main business; hands-on services come second.
   serviceGroups: [

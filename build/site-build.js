@@ -284,7 +284,11 @@ function llmsTxt (site) {
     })
     lines.push('')
   }
-  lines.push('## Service area', '', `${site.serviceAreaSummary}: ${(site.serviceArea || []).join(', ')}.`, '')
+  // A summary written as a sentence ("…Brevard County.") loses its final
+  // full stop here, so the line never reads ".:". Without one: unchanged.
+  const summary = site.serviceAreaSummary
+  const areaLead = typeof summary === 'string' ? summary.replace(/\.\s*$/, '') : summary
+  lines.push('## Service area', '', `${areaLead}: ${(site.serviceArea || []).join(', ')}.`, '')
   lines.push('## Contact', '', `- Phone: ${site.phoneDisplay}`)
   if (isFilled(site.email)) lines.push(`- Email: ${site.email}`)
   if (isFilled(site.hours)) lines.push(`- Hours: ${site.hours}`)

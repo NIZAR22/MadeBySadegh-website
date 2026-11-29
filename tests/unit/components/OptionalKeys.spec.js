@@ -10,6 +10,7 @@ import Vuetify from 'vuetify'
 import GallerySection from '@/components/GallerySection.vue'
 import HeroSection from '@/components/HeroSection.vue'
 import QuoteForm from '@/components/QuoteForm.vue'
+import ServicesSection from '@/components/ServicesSection.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import { makeSite } from '../fixtures/site'
 
@@ -207,6 +208,38 @@ describe('QuoteForm: title, submitLabel, sizeLabel and comingSoonText', () => {
   })
 })
 
+describe('QuoteForm: showAddress', () => {
+  const RecaptchaStub = { name: 'VueRecaptcha', render: h => h('div'), methods: { reset () {} } }
+  const mountForm = site => mount(QuoteForm, {
+    localVue,
+    vuetify: new Vuetify(),
+    propsData: { site },
+    stubs: { VueRecaptcha: RecaptchaStub, PhotoPicker: true }
+  })
+  const labels = wrapper => wrapper.findAll('label').wrappers.map(l => l.text())
+  // The wrapper around the City select
+  const cityRow = wrapper => wrapper.findAll('label').wrappers
+    .find(l => l.text() === 'City *').element.closest('.v-input').parentElement
+
+  it('without the key: the street address field shows beside City, as before', () => {
+    const wrapper = mountForm(makeSite())
+    expect(labels(wrapper)).toContain('Street address (optional)')
+    expect(cityRow(wrapper).classList.contains('row-2')).toBe(true)
+  })
+
+  it('showAddress: true behaves like the default', () => {
+    expect(labels(mountForm(makeSite({ quoteForm: { showAddress: true } })))).toContain('Street address (optional)')
+  })
+
+  it('showAddress: false hides the field, and City takes the full row', () => {
+    const wrapper = mountForm(makeSite({ quoteForm: { showAddress: false } }))
+    expect(labels(wrapper)).not.toContain('Street address (optional)')
+    expect(wrapper.find('input[autocomplete="street-address"]').exists()).toBe(false)
+    expect(labels(wrapper)).toContain('City *')
+    expect(cityRow(wrapper).classList.contains('row-2')).toBe(false)
+  })
+})
+
 describe('SiteFooter: footerLogo', () => {
   const mountFooter = site => mount(SiteFooter, { propsData: { site } })
 
@@ -227,5 +260,33 @@ describe('SiteFooter: footerLogo', () => {
   it('uses footerLogo.alt when given, and ignores an entry without src', () => {
     expect(mountFooter(makeSite({ footerLogo: { src: 'images/b.svg', alt: 'Badge' } })).find('img').attributes('alt')).toBe('Badge')
     expect(mountFooter(makeSite({ footerLogo: { alt: 'Badge' } })).find('img').exists()).toBe(false)
+  })
+})
+
+describe('ServicesSection: services.maxColumns', () => {
+  const gridStyle = site => mount(ServicesSection, { propsData: { site } })
+    .find('.group .grid').attributes('style')
+
+  it('without the key: the template grid (280px minimum card width)', () => {
+    const style = gridStyle(makeSite())
+    expect(style).toContain('--min: 280px')
+    expect(style).not.toContain('max(')
+  })
+
+  it('ignores a value that is not a whole number of 1 or more', () => {
+    ;[0, -2, 2.5, '4', null].forEach(maxColumns => {
+      expect(gridStyle(makeSite({ services: { maxColumns } }))).toContain('--min: 280px')
+    })
+  })
+
+  it('maxColumns: 4 lets four cards share a row, never narrower than 240px', () => {
+    const style = gridStyle(makeSite({ services: { maxColumns: 4 } }))
+    expect(style).toContain('--min: max(240px, calc((100% - 3 * 20px) / 4))')
+    expect(style).toContain('list-style: none')
+  })
+
+  it('maxColumns: 2 caps the row at two cards', () => {
+    expect(gridStyle(makeSite({ services: { maxColumns: 2 } })))
+      .toContain('--min: max(240px, calc((100% - 1 * 20px) / 2))')
   })
 })

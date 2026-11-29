@@ -2,18 +2,21 @@
 
 Component changes made here that are meant to go back into `NIZAR22/nizar-starter-site` later. Every new key is **optional**: when it's missing, the component renders exactly as the template does today, so existing client sites are unaffected (with one deliberate exception, marked ⚠ below).
 
-All of these are tested both ways (key present / key missing) in `tests/unit/components/OptionalKeys.spec.js`. The template's existing tests pass unchanged.
+All of the keys are tested both ways (key present / key missing) in `tests/unit/components/OptionalKeys.spec.js`. The template's existing tests pass unchanged.
 
 ## Files to copy into the template
 
 - `src/components/GallerySection.vue`
 - `src/components/HeroSection.vue`
 - `src/components/QuoteForm.vue`
+- `src/components/ServicesSection.vue`
 - `src/components/SiteFooter.vue`
+- `build/site-build.js` (llms.txt service-area line only)
 - `src/utils/quoteEmail.js` (new)
 - `tests/unit/components/OptionalKeys.spec.js` (new)
 - `tests/unit/utils/quoteEmail.spec.js` (new)
 - `tests/unit/components/QuoteForm.spec.js` (one test added)
+- `tests/unit/build/site-build.spec.js` (two tests added)
 
 None of them read anything specific to this site.
 
@@ -33,6 +36,8 @@ None of them read anything specific to this site.
 | QuoteForm.vue | `quoteForm.submitLabel` | "Request My Free Quote" | Submit button text while the form is connected. "Sending…" and the disabled preview label "Online quotes coming soon" are unchanged. | Same |
 | QuoteForm.vue | `quoteForm.sizeLabel` | "Project size" | Label of the `projectSizes` field. " (optional)" is always appended, as on the other optional fields. The EmailJS variable is still `project_size`. | Use the field for budget |
 | QuoteForm.vue | `quoteForm.comingSoonText` | "Online quotes are coming soon — call or text (phone) and we'll get right back to you." | Replaces that sentence in the preview notice. The notice's Call/Text buttons stay. | Mention email, or other wording |
+| QuoteForm.vue | `quoteForm.showAddress` | `true`: "Street address (optional)" field beside City | Only an explicit `false` hides the field, and City then takes the full row (no empty half column). The EmailJS `address` param is still sent, as "Not given", and `details_html` skips the empty field. | Web and automation work never needs the customer's street |
+| ServicesSection.vue | `services.maxColumns` | Cards at least 280px wide, as many per row as fit (4 cards in a 1160px container wrap 3 + 1) | A whole number of 1 or more: never more than that many cards per row, and cards may shrink to 240px so that many fit. Below that, rows wrap as usual (one card per row on phones). Any other value (0, 2.5, "4") is ignored. | Avoid a lone card on the last row. This site uses `2`: four cards in a row at 1280px left a ~155px text column. |
 | SiteFooter.vue | `footerLogo` `{ src, alt? }` | No image in the footer | 96×96 image above the business name in the first column. `alt` defaults to `''` because the name is printed right below it. Use a version of the logo made for dark backgrounds. | Brand badge in the footer |
 
 ## Extra EmailJS params (QuoteForm.vue + `src/utils/quoteEmail.js`)
@@ -47,6 +52,10 @@ Not a config key: the form now sends four more params **in addition to** the exi
 | `details_html` | An inline-styled HTML table of every **filled** field that has no param of its own (name, phone, email and project type do). Every value and label is HTML-escaped and line breaks become `<br>`, because the template inserts it with triple braces: `{{{details_html}}}`. |
 
 The table is built from `QUOTE_FIELDS` in `quoteEmail.js`, which is also where the form's empty values now come from. To add a form field: add its entry there and its input in `QuoteForm.vue`; it then appears in the email with no template change.
+
+## llms.txt service-area line (`build/site-build.js`)
+
+Not a config key. `llmsTxt()` prints `<serviceAreaSummary>: <towns>.`. A summary written as a sentence ending in a full stop used to come out as `…County.: Palm Bay, …`; that one trailing full stop is now dropped before the colon. Summaries without a final full stop (the template's style, e.g. `Serving Sangamon County`) produce exactly the same line as before. Tested both ways in `tests/unit/build/site-build.spec.js`.
 
 ## Template bug found (not fixed here)
 

@@ -20,6 +20,21 @@ export default {
     // The licensing point is only added when the config flags allow it
     reasons () {
       return whyChooseUs(this.site)
+    },
+    // Optional services.maxColumns: never more than this many cards in a
+    // row, and cards may shrink (to no less than 240px) so that many fit on
+    // a wide screen. Missing, or not a whole number of 1 or more: the
+    // template's grid, unchanged.
+    maxColumns () {
+      const n = (this.site.services || {}).maxColumns
+      return Number.isInteger(n) && n >= 1 ? n : 0
+    },
+    gridStyle () {
+      const base = 'list-style: none; padding: 0; margin: 0;'
+      if (!this.maxColumns) return `--min: 280px; ${base}`
+      // 20px is the .grid gap; 100% resolves against the grid's own width
+      const n = this.maxColumns
+      return `--min: max(240px, calc((100% - ${n - 1} * 20px) / ${n})); ${base}`
     }
   }
 }
@@ -123,7 +138,7 @@ export default {
 
       <div v-for="(group, groupIndex) in groups" :key="groupIndex" class="group">
         <h3 class="group__title">{{ group.title }}</h3>
-        <ul class="grid" style="--min: 280px; list-style: none; padding: 0; margin: 0;">
+        <ul class="grid" :style="gridStyle">
           <li v-for="(item, index) in group.items" :key="index" class="card service">
             <span :class="['service__icon', 'mdi', item.icon]" aria-hidden="true"></span>
             <div>

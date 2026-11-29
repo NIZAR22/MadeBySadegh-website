@@ -125,6 +125,16 @@ describe('page head and generated files', () => {
     expect(text).toContain('Springfield, Riverton')
     expect(text).toContain('Phone: (555) 010-0100')
   })
+
+  it('llms.txt service area: a summary without a full stop is printed as before', () => {
+    expect(llmsTxt(makeSite())).toContain('Serving Sangamon County: Springfield, Riverton.')
+  })
+
+  it('llms.txt service area: a summary ending in a full stop loses it before the colon', () => {
+    const text = llmsTxt(makeSite({ serviceAreaSummary: 'Proudly serving Sangamon County.' }))
+    expect(text).toContain('Proudly serving Sangamon County: Springfield, Riverton.')
+    expect(text).not.toContain('.:')
+  })
 })
 
 describe('launchReady flag', () => {

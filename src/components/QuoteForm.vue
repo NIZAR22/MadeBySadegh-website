@@ -131,6 +131,12 @@ export default {
     sizeFieldLabel () {
       return `${this.q.sizeLabel || 'Project size'} (optional)`
     },
+    // Optional quoteForm.showAddress: only an explicit false hides the
+    // "Street address (optional)" field, for businesses that never visit
+    // the customer. Missing or true: shown, exactly as before.
+    showAddress () {
+      return this.q.showAddress !== false
+    },
     // Replaces the whole first sentence of the coming-soon notice
     comingSoonText () {
       return this.q.comingSoonText ||
@@ -642,7 +648,9 @@ export default {
             autocomplete="email"
           ></v-text-field>
 
-          <div class="row-2">
+          <!-- Two columns only when the address field shows; otherwise City
+               takes the full width instead of leaving an empty half -->
+          <div :class="{ 'row-2': showAddress }">
             <v-select
               v-model="form.city"
               :items="cityOptions"
@@ -652,6 +660,7 @@ export default {
               :menu-props="{ offsetY: true }"
             ></v-select>
             <v-text-field
+              v-if="showAddress"
               v-model="form.address"
               label="Street address (optional)"
               outlined
