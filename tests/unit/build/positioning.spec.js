@@ -1,7 +1,8 @@
 /**
  * Site positioning guard for madebysadegh.work: the site offers websites,
- * automation, AI and care plans only. No handyman or home-services wording
- * may reach the built site.
+ * automation, AI and care plans only, to small businesses in Brevard County
+ * only. No handyman or home-services wording, and no claim of working
+ * anywhere outside Brevard, may reach the built site.
  *
  * Unlike every other test, this one reads the REAL site-config.js on
  * purpose (other tests use tests/unit/fixtures/site.js). It checks:
@@ -19,7 +20,25 @@ const path = require('path')
 const template = require('lodash/template')
 const SITE = require('../../../site-config.js')
 
-const FORBIDDEN = /handyman|home[\s-]*services?/i
+const FORBIDDEN = [
+  // Hands-on work
+  /handyman/i,
+  /home[\s-]*services?/i,
+  // Anywhere outside Brevard County ("U.S." with or without the dots)
+  /anywhere in the U\.?S\.?(?![a-z])/i,
+  /\band beyond\b/i,
+  /\bnationwide\b/i,
+  /\bacross the (?:country|nation)\b/i,
+  /\bworldwide\b/i
+]
+
+/**
+ * @param {string} text
+ * @returns {RegExp[]} the forbidden patterns found in the text
+ */
+function forbiddenIn (text) {
+  return FORBIDDEN.filter(pattern => pattern.test(text))
+}
 
 // Exact client business names allowed to contain a forbidden word, e.g. a
 // portfolio entry for "Luke's Handyman & Remodeling" (add his exact title
@@ -60,17 +79,31 @@ function renderIndex (site) {
   return template(source)({ BASE_URL: './', htmlWebpackPlugin: { options: { page: pageHead(site) } } })
 }
 
-describe('positioning: no handyman or home-services wording on the site', () => {
-  it('the pattern catches the wording it is meant to catch', () => {
-    ;['Handyman Repairs', 'Home Services', 'home service', 'Home-Services'].forEach(text => {
-      expect(text).toMatch(FORBIDDEN)
+describe('positioning: tech-only, Brevard County only', () => {
+  it('the patterns catch the wording they are meant to catch', () => {
+    ;[
+      'Handyman Repairs', 'Home Services', 'home service', 'Home-Services',
+      'clients anywhere in the U.S.', 'anywhere in the US', 'Anywhere in the U.S',
+      'Brevard County and beyond', 'Nationwide service', 'across the country',
+      'across the nation', 'Worldwide'
+    ].forEach(text => {
+      expect(forbiddenIn(text)).not.toEqual([])
     })
-    expect('Website Care Plans').not.toMatch(FORBIDDEN)
+  })
+
+  it('the patterns leave ordinary wording alone', () => {
+    ;[
+      'Website Care Plans', 'Proudly serving small businesses across Brevard County.',
+      'Contact Us', 'Call or text us anywhere in Palm Bay', 'Beyond the basics',
+      'Text them straight to us.'
+    ].forEach(text => {
+      expect(forbiddenIn(text)).toEqual([])
+    })
   })
 
   it('no string value in site-config.js contains it', () => {
     const hits = strings(SITE)
-      .filter(({ text }) => FORBIDDEN.test(withoutAllowed(text)))
+      .filter(({ text }) => forbiddenIn(withoutAllowed(text)).length)
       .map(({ at, text }) => `${at}: ${text}`)
     expect(hits).toEqual([])
   })
@@ -84,7 +117,10 @@ describe('positioning: no handyman or home-services wording on the site', () => 
       'llms.txt': llmsTxt(launched),
       'robots.txt': robotsTxt(launched)
     }
-    const hits = Object.keys(outputs).filter(name => FORBIDDEN.test(withoutAllowed(outputs[name])))
+    const hits = Object.keys(outputs)
+      .map(name => ({ name, found: forbiddenIn(withoutAllowed(outputs[name])) }))
+      .filter(({ found }) => found.length)
+      .map(({ name, found }) => `${name}: ${found.join(', ')}`)
     expect(hits).toEqual([])
   })
 })

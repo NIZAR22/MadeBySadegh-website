@@ -93,11 +93,10 @@ const SITE = {
   streetAddress: '',
   serviceArea: ['Palm Bay', 'Melbourne', 'West Melbourne', 'Malabar', 'Viera', 'Rockledge',
     'Cocoa', 'Satellite Beach', 'Indialantic', 'Melbourne Beach', 'Titusville'],
-  // The towns stay for local search (JSON-LD areaServed), the Service Area
-  // section, the footer and the quote form's City list, even though the
-  // work itself is remote-friendly. Emptying the list would leave an
-  // orphaned "Service Area" heading in the footer.
-  serviceAreaSummary: 'Websites and automation for small businesses in Brevard County and anywhere in the U.S.',
+  // The business serves Brevard County only. The towns feed local search
+  // (JSON-LD areaServed), the Service Area section, the footer and the
+  // quote form's City list.
+  serviceAreaSummary: 'Proudly serving small businesses across Brevard County.',
   // One sentence under the business name in the footer, e.g. "Websites and
   // online booking for local restaurants".
   footerDescription: 'Websites, automation and AI for small businesses.',
@@ -139,7 +138,7 @@ const SITE = {
     // About 50-60 characters: "<Service> in <City, ST> | <Business name>"
     title: 'Websites, Automation & AI | Made By Sadegh, Palm Bay FL',
     // About 150 characters: services, area and the call to action
-    description: 'Websites that bring in leads, automation that saves hours, and AI receptionists for small businesses. Based in Palm Bay, serving Brevard County and beyond.',
+    description: 'Websites that bring in leads, automation that saves hours, and AI receptionists for small businesses. Based in Palm Bay, serving Brevard County.',
     // 1200x630 image in public/images/ for Facebook, texts and other link previews
     // Navy card: dark-background horizontal logo + "Websites · Automation · AI"
     ogImage: 'images/og-image.jpg'
@@ -350,8 +349,8 @@ const SITE = {
     // EmailJS still receives it as {{project_size}}: label it "Budget" in
     // the EmailJS template.
     sizeLabel: 'Budget',
-    // No street address field (optional key, see TEMPLATE-CHANGES.md): the
-    // work is remote, so a customer's street is never needed. City stays.
+    // No street address field (optional key, see TEMPLATE-CHANGES.md): web
+    // and automation work doesn't need the customer's street. City is enough.
     showAddress: false,
     comingSoonText: 'Online requests are coming soon — call, text or email me at madebysadegh@gmail.com.',
     projectSizes: ['Under $1,000', '$1,000–$3,000', '$3,000+', 'Not sure yet'], // Empty hides the field.
