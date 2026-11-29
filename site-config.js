@@ -8,8 +8,8 @@
  * client's site.
  *
  * This copy is Made By Sadegh's own site (madebysadegh.work): websites,
- * automation and AI for small businesses, with hands-on tech/home services
- * second. The gallery doubles as the portfolio of live client sites.
+ * automation, AI and care plans for small businesses, nothing else. The
+ * gallery doubles as the portfolio of live client sites.
  *
  * Rules for this file:
  * - Every value still waiting for real client data carries a to-do marker
@@ -93,10 +93,14 @@ const SITE = {
   streetAddress: '',
   serviceArea: ['Palm Bay', 'Melbourne', 'West Melbourne', 'Malabar', 'Viera', 'Rockledge',
     'Cocoa', 'Satellite Beach', 'Indialantic', 'Melbourne Beach', 'Titusville'],
-  serviceAreaSummary: 'Websites and automation for clients anywhere in the U.S. Hands-on services across Brevard County.',
-  // One sentence under the business name in the footer, e.g. "Handyman
-  // services and small repairs across the whole county".
-  footerDescription: 'Websites, automation and AI for small businesses, plus hands-on tech help around Brevard County.',
+  // The towns stay for local search (JSON-LD areaServed), the Service Area
+  // section, the footer and the quote form's City list, even though the
+  // work itself is remote-friendly. Emptying the list would leave an
+  // orphaned "Service Area" heading in the footer.
+  serviceAreaSummary: 'Websites and automation for small businesses in Brevard County and anywhere in the U.S.',
+  // One sentence under the business name in the footer, e.g. "Websites and
+  // online booking for local restaurants".
+  footerDescription: 'Websites, automation and AI for small businesses.',
 
   // ---- Licensing / trust ----
   // Licensing claims are legally sensitive (e.g. Florida statute 489.103
@@ -104,7 +108,7 @@ const SITE = {
   // by default and only appear when explicitly confirmed.
   isLicensed: false,
   licenseNumber: '', // Shown in the footer only when isLicensed is true and this is set.
-  isInsured: false, // TODO: set true once general liability insurance is in place.
+  isInsured: false,
   // Enforced by scripts/check-site.ps1 when isLicensed is false: none of these
   // words may appear in visible copy, alt text or meta tags. Matching is
   // case-insensitive and whole-word, and each entry also catches its plural
@@ -113,8 +117,8 @@ const SITE = {
   // their activity word (plumber and plumbing) because an unlicensed site
   // mustn't advertise those trades at all.
   // Added for this site: 'wire' (catches wiring/wired) and both spellings of
-  // low voltage, because TV mounting, Wi-Fi and smart-home copy could drift
-  // into describing regulated electrical work.
+  // low voltage. Kept as a guard against copy that drifts into describing
+  // regulated electrical work, a claim this business can't make.
   restrictedWords: ['contractor', 'license', 'plumber', 'plumbing',
     'electrician', 'electrical', 'roofer', 'roofing', 'permit',
     'wire', 'low-voltage', 'low voltage'],
@@ -141,8 +145,8 @@ const SITE = {
     ogImage: 'images/og-image.jpg'
   },
   // Schema.org type for the search-engine data. Must match what the business
-  // can legally claim, e.g. HomeAndConstructionBusiness rather than
-  // GeneralContractor for an unlicensed handyman.
+  // can legally claim, e.g. ProfessionalService rather than a type that
+  // implies a licence the business doesn't hold.
   schemaType: 'ProfessionalService',
 
   // ---- Links ----
@@ -245,10 +249,12 @@ const SITE = {
   // cramped at 1280px)
   services: { maxColumns: 2 },
   // Services grouped under headings. icon is a Material Design Icons name.
-  // Tech first: it's the main business; hands-on services come second.
+  // One group only. Its title can't be empty: ServicesSection always renders
+  // it as an <h3>, and an empty heading is announced to screen readers. It
+  // mirrors the page title rather than implying another kind of service.
   serviceGroups: [
     {
-      title: 'Business Tech',
+      title: 'Websites, Automation & AI',
       items: [
         { name: 'Websites That Work', description: 'Fast, mobile-friendly sites with a lead form that lands in your inbox or CRM.', icon: 'mdi-monitor-cellphone' },
         { name: 'Business Automation', description: 'Forms, follow-ups, invoicing and scheduling that run on their own.', icon: 'mdi-cog-sync-outline' },
@@ -259,18 +265,9 @@ const SITE = {
         // TODO: decide Starter Website and Automation "from" prices
         { name: 'Website Care Plans', description: 'Hosting, updates, backups and small changes handled every month. $150/month includes 2 hours of updates and changes; extra time is $75/hour. Month to month.', icon: 'mdi-calendar-sync-outline' }
       ]
-    },
-    {
-      title: 'Hands-On Tech & Home Services (Brevard County)',
-      items: [
-        { name: 'TV Mounting & Setup', description: 'Level, secure mounting with cables managed.', icon: 'mdi-television' },
-        { name: 'Home Wi-Fi & Network Setup', description: 'Routers, mesh Wi-Fi and dead-zone fixes.', icon: 'mdi-wifi' },
-        { name: 'Smart Home Setup', description: 'Smart thermostats, plugs, speakers and doorbells connected and working.', icon: 'mdi-home-automation' },
-        { name: 'Handyman Repairs & Assembly', description: 'Small repairs, fixtures and furniture assembly.', icon: 'mdi-hammer-wrench' }
-      ]
     }
   ],
-  servicesFootnote: 'Not sure where your project fits? Text me a photo or a quick description and I\'ll tell you straight.',
+  servicesFootnote: 'Not sure what you need? Send me a quick description and I\'ll tell you straight.',
   // "Why choose us" points. A licensing point is added automatically only
   // when the licensing flags allow it.
   whyChooseUs: [
@@ -312,7 +309,7 @@ const SITE = {
       image: 'images/portfolio/02-southern-and-sons.jpg',
       alt: 'Southern and Sons Small Engine Repair homepage'
     }
-    // TODO: add Luke's Handyman & Remodeling once nizar22.github.io/LukesRemodeling-website/ is live and not a noindex preview (it returned 404 on 2026-11-24)
+    // TODO: add Luke's Handyman & Remodeling once nizar22.github.io/LukesRemodeling-website/ is live and not a noindex preview (it returned 404 on 2026-11-24). His business name contains "Handyman", so also add that exact title to ALLOWED_TITLES in tests/unit/build/positioning.spec.js, or the test fails.
   ],
   // Owner photo: 800x1000 (4:5) JPEG. Blank lines in text start new paragraphs.
   about: {
@@ -320,8 +317,7 @@ const SITE = {
     photo: 'images/about-badge.jpg', // TODO: replace with headshot (800x1000 JPEG)
     // Draft from the owner; he'll edit it.
     text: 'I\'m Sadegh. I\'ve spent years building software for manufacturing, the systems that track machines, parts and production data, so I know what it takes to make technology run reliably day after day.\n\n' +
-      'Now I bring that to small businesses on the Space Coast: websites that bring in customers, automations that cut out busywork, and AI tools that answer when you can\'t.\n\n' +
-      'I also still like working with my hands, so if you need a TV mounted or your Wi-Fi fixed, I do that too.',
+      'Now I bring that to small businesses on the Space Coast: websites that bring in customers, automations that cut out busywork, and AI tools that answer when you can\'t.',
     badges: ['Software Developer', 'Palm Bay Local', 'Made to work.']
   },
   // Verbatim reviews only. source must match a ratings[].source to share its badge.
@@ -345,7 +341,6 @@ const SITE = {
       'Automation (forms, email, invoicing, scheduling)',
       'AI Assistant or AI Receptionist',
       'Website Care Plan',
-      'Home & Tech Services',
       'Other'
     ],
     // Wording overrides (optional keys, see TEMPLATE-CHANGES.md)
@@ -355,6 +350,9 @@ const SITE = {
     // EmailJS still receives it as {{project_size}}: label it "Budget" in
     // the EmailJS template.
     sizeLabel: 'Budget',
+    // No street address field (optional key, see TEMPLATE-CHANGES.md): the
+    // work is remote, so a customer's street is never needed. City stays.
+    showAddress: false,
     comingSoonText: 'Online requests are coming soon — call, text or email me at madebysadegh@gmail.com.',
     projectSizes: ['Under $1,000', '$1,000–$3,000', '$3,000+', 'Not sure yet'], // Empty hides the field.
     timelines: ['ASAP', 'Within a month', '1-3 months', 'Just planning'], // Empty hides the field.
@@ -364,9 +362,10 @@ const SITE = {
     //   'sms'     a "Text photos of your project" button (needs smsHref)
     //   'emailjs' photos resized in the browser and sent as attachments
     //             (needs EmailJS Professional or higher; see SETUP.md)
-    // 'sms': free, and handy for home-service jobs where a photo says it all.
-    photoMode: 'sms',
-    smsPhotoBody: 'Hi Sadegh, I just sent a project request from your website. Here are some photos:',
+    // 'off': project details for web and automation work arrive as text, so
+    // the form has no photo option and no "Text photos" button. The four
+    // photo settings below are template defaults, unused while this is off.
+    photoMode: 'off',
     maxPhotos: 5,
     photoMaxEdge: 1280, // Longest side in pixels after resizing
     photoQuality: 0.7, // JPEG quality 0-1
