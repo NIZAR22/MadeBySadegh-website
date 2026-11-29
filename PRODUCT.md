@@ -14,7 +14,7 @@ Owners of small, owner-run businesses in Brevard County, FL: trades, repair shop
 
 madebysadegh.work is the business site for Made By Sadegh, a one-person studio in Palm Bay, FL run by Sadegh Hajiazimi. It sells four services to those owners: websites, business automation (forms, follow-ups, invoicing, scheduling), AI receptionists and assistants, and monthly website care plans.
 
-Success is a qualified Brevard owner getting in touch. Both routes count equally: the "Start a project" form and a direct call or text. Neither is pushed above the other.
+Success is a qualified Brevard owner getting in touch. Both routes count equally: the "Start a project" form and a direct call or text. Neither is pushed above the other. On a phone, both the form button and a call-or-text button are on the first screen, without scrolling.
 
 ## Positioning
 
@@ -28,7 +28,7 @@ Three things, all confirmed by the owner:
 
 ## Operating Context
 
-- Single-page site: hero, services, portfolio, about, service area, project form, contact, footer.
+- Single-page site: hero, services, portfolio, why choose, about, service area, project form, contact, footer.
 - Built from the private template `NIZAR22/nizar-starter-site` (Vue 2.7, Vuetify 2.6). All business content lives in `site-config.js`.
 - Hosted on GitHub Pages at https://madebysadegh.work.
 - Quote requests go out through EmailJS, protected by reCAPTCHA v2. The owner gets a notification and the customer gets an auto-reply.
@@ -38,7 +38,8 @@ Three things, all confirmed by the owner:
 - **Service area: Brevard County only.** The towns: Palm Bay, Melbourne, West Melbourne, Malabar, Viera, Rockledge, Cocoa, Satellite Beach, Indialantic, Melbourne Beach, Titusville.
   - Never claim work anywhere else: no "anywhere in the U.S.", "and beyond", "nationwide", "across the country" or "worldwide".
   - `tests/unit/build/positioning.spec.js` enforces this.
-- **Tech services only.** No handyman or home-services wording (same test).
+- **Tech services only.** No handyman or home-services wording (same test). That includes leftovers such as "We come to you", "Get Directions" or job-site wording like "rough sizes".
+- **Calling and texting are equal to the form.** On a phone, a call-or-text button is on the first screen next to "Start a project", and the phone menu offers both Call and Text.
 - **Never claim to be licensed, insured or a contractor.**
 - **Privacy:** the owner's home street never appears. The project form doesn't ask for the customer's street address.
 - **Template components are shared with client sites.**
@@ -49,17 +50,17 @@ Three things, all confirmed by the owner:
 - **Undecided:**
   - "From" prices for the Starter Website and Automation services
   - Social links
-  - The headshot (a badge logo stands in for it)
   - Whether to add a live demo section
 
 ## Brand Commitments
 
 - **Name:** Made By Sadegh. **Tagline:** "Made to work."
-- **Logo:** an orbit/badge mark ("Space Coast, FL"). Its orbit motif appears faintly behind the hero.
+- **Logo:** the retro "Space Coast '62" set: badge, wordmark and app icon. The source files are in the owner's Retro logo assets folder (read only). See DESIGN.md for where each one goes.
+- **Mascot:** Orbit, a robot. It stands in for a headshot on the About section, and is clearly labelled as a mascot, never as a photo of Sadegh.
 - **Voice:**
-  - First person singular ("I build…", "I'll tell you straight").
-  - Plain, direct and local.
-  - No agency "we", no hype.
+  - First person singular, always: "I" and "me", never "we" or "us". This covers every string a visitor can read or hear, including form text, contact cards, button labels and screen-reader labels.
+  - Plain, direct and local ("I build…", "I'll tell you straight").
+  - No agency voice, no hype.
 
 ## Evidence on Hand
 

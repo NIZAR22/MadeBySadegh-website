@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T05:45:00.000Z",
+  "generatedAt": "2026-11-29T21:50:10.617Z",
   "title": "Design System: Made By Sadegh",
   "extensions": {
     "colorMeta": {
@@ -19,145 +19,155 @@
           "#E4EBF3"
         ]
       },
-      "ignition-orange": {
+      "rocket-orange": {
         "role": "secondary",
-        "displayName": "Ignition Orange",
+        "displayName": "Rocket Orange",
         "canonical": "#F26B1D",
-        "tonalRamp": [
-          "#4A1C06",
-          "#7A2E0C",
-          "#C2410C",
-          "#F26B1D",
-          "#F68A4C",
-          "#F9A97C",
-          "#FCCBAE",
-          "#FEEADD"
-        ]
+        "purpose": "Buttons only, with navy text."
       },
-      "ignition-orange-text": {
+      "rust": {
         "role": "secondary",
-        "displayName": "Ignition Orange, text weight",
-        "canonical": "#C2410C",
-        "tonalRamp": [
-          "#4A1C06",
-          "#7A2E0C",
-          "#9C360B",
-          "#C2410C",
-          "#E0581A",
-          "#F68A4C",
-          "#FCCBAE",
-          "#FEEADD"
-        ]
+        "displayName": "Rust",
+        "canonical": "#A83F16",
+        "purpose": "Links and small accent text on light backgrounds; the hero tagline; focused field borders."
       },
-      "on-navy-white": {
-        "role": "neutral",
-        "displayName": "On-Navy White",
-        "canonical": "#FFFFFF"
+      "mustard": {
+        "role": "tertiary",
+        "displayName": "Mustard",
+        "canonical": "#E8B04B",
+        "purpose": "Decoration only: starburst, sparkle, active-menu underline, footer top edge."
       },
-      "coastal-paper": {
-        "role": "neutral",
-        "displayName": "Coastal Paper",
-        "canonical": "#F7F7F4",
-        "tonalRamp": [
-          "#2A2A27",
-          "#4A4A45",
-          "#6E6E67",
-          "#94948C",
-          "#BBBBB3",
-          "#DCDCD5",
-          "#ECECE7",
-          "#F7F7F4"
-        ]
+      "atomic-teal": {
+        "role": "tertiary",
+        "displayName": "Atomic Teal",
+        "canonical": "#2E8C88",
+        "purpose": "Non-text accents: orbit rings, section title bar, trust-point separators."
       },
-      "card-white": {
+      "cream": {
         "role": "neutral",
-        "displayName": "Card White",
-        "canonical": "#FFFFFF"
+        "displayName": "Cream",
+        "canonical": "#F4ECD8",
+        "purpose": "Page background."
       },
-      "ink-navy": {
+      "paper": {
         "role": "neutral",
-        "displayName": "Ink Navy",
-        "canonical": "#0F2A44"
+        "displayName": "Paper",
+        "canonical": "#FFFDF7",
+        "purpose": "Cards, panels and alternating sections."
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1A1A1A",
+        "purpose": "Mascot outlines only, inside the artwork."
       },
       "slate-muted": {
         "role": "neutral",
         "displayName": "Slate Muted",
         "canonical": "#3B4A5A",
-        "tonalRamp": [
-          "#151B22",
-          "#263039",
-          "#3B4A5A",
-          "#55667A",
-          "#73849A",
-          "#97A5B6",
-          "#C0C9D4",
-          "#E6EAEF"
-        ]
+        "purpose": "Secondary text and resting field borders."
       },
-      "hairline": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "rgba(0, 0, 0, 0.12)"
+      "error-red": {
+        "role": "status",
+        "displayName": "Error Red",
+        "canonical": "#B3261E"
+      },
+      "error-notice-text": {
+        "role": "status",
+        "displayName": "Error notice text",
+        "canonical": "#7A1C14"
+      },
+      "error-notice-bg": {
+        "role": "status",
+        "displayName": "Error notice background",
+        "canonical": "#FDECEA"
+      },
+      "success-green": {
+        "role": "status",
+        "displayName": "Success Green",
+        "canonical": "#2E7D32",
+        "purpose": "Border and icon; text only on paper."
+      },
+      "success-notice-text": {
+        "role": "status",
+        "displayName": "Success notice text",
+        "canonical": "#1B4D1F"
+      },
+      "success-notice-bg": {
+        "role": "status",
+        "displayName": "Success notice background",
+        "canonical": "#EAF4EA"
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Hero headline only. Uppercase, white on navy."
+        "purpose": "Hero H1 only. 36px on phones up to 56px on desktop."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section titles, uppercase and centred, with the orange bar beneath."
+        "purpose": "Section titles (H2), centred, teal bar beneath."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Group headings inside sections and the footer business name. Uppercase."
+        "purpose": "Card names, group headings (H3), footer business name."
       },
-      "body": {
-        "displayName": "Body",
-        "purpose": "All copy. Section leads at 1.125rem in Slate Muted, max 720px."
+      "button": {
+        "displayName": "Button",
+        "purpose": "Every button, 16px."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Desktop menu entries, uppercase with 0.06em tracking."
+        "purpose": "Menu links, chips, the Concept label. Never below 14px."
+      },
+      "tagline": {
+        "displayName": "Tagline",
+        "purpose": "The hero tagline \"Made to work.\" only."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Hero sub line and section leads, max 60ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text, 17px, line height 1.6, max 70ch."
+      },
+      "body-strong": {
+        "displayName": "Body strong",
+        "purpose": "Emphasis and town pills."
       }
     },
     "shadows": [
       {
+        "name": "button",
+        "value": "4px 4px 0 #0F2A44",
+        "purpose": "Every button at rest; 2px when pressed (hover/focus)."
+      },
+      {
         "name": "card",
-        "value": "0 2px 10px rgba(0, 0, 0, 0.08)",
-        "purpose": "Every card at rest."
+        "value": "6px 6px 0 #0F2A44",
+        "purpose": "Every card and the form panel."
       },
       {
-        "name": "header",
-        "value": "0 2px 8px rgba(0, 0, 0, 0.25)",
-        "purpose": "The sticky navy header bar."
-      },
-      {
-        "name": "button-hover",
-        "value": "0 4px 12px rgba(0, 0, 0, 0.18)",
-        "purpose": "Button hover, with a 1px upward lift."
+        "name": "on-navy",
+        "value": "4px 4px 0 #F4ECD8",
+        "purpose": "Buttons on the navy header or footer."
       },
       {
         "name": "focus-ring",
-        "value": "outline: 3px solid #F26B1D; outline-offset: 2px; box-shadow: 0 0 0 5px #0F2A44",
-        "purpose": "Keyboard focus on every interactive element; shows on light and dark backgrounds."
+        "value": "outline: 3px solid #0F2A44; outline-offset: 3px (cream on navy)",
+        "purpose": "Keyboard focus on every interactive element."
       }
     ],
     "motion": [
       {
-        "name": "button-lift",
-        "value": "transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease",
-        "purpose": "Button hover lift."
-      },
-      {
-        "name": "screenshot-zoom",
-        "value": "transform 0.3s ease (scale 1.02)",
-        "purpose": "Portfolio screenshot on hover."
+        "name": "button-press",
+        "value": "transform 0.12s ease, box-shadow 0.12s ease (translate 2px, 2px)",
+        "purpose": "Button hover and focus."
       },
       {
         "name": "reduced-motion",
-        "value": "animation: none; transition: none; scroll-behavior: auto",
+        "value": "no transform; animation: none; scroll-behavior: auto",
         "purpose": "Applied under prefers-reduced-motion: reduce."
       }
     ],
@@ -181,97 +191,120 @@
       "name": "Accent Button",
       "kind": "button",
       "refersTo": "button-accent",
-      "description": "The main call to action, e.g. Start a project. Navy text on orange.",
-      "html": "<a class=\"ds-btn ds-btn-accent\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M13.13 22.19L11.5 18.36C13.07 17.78 14.54 17 15.9 16.09L13.13 22.19M5.64 12.5L1.81 10.87L7.91 8.1C7 9.46 6.22 10.93 5.64 12.5M19.22 4C19.5 4 19.75 4 19.96 4.05C20.13 5.44 19.94 8.3 16.66 11.58C14.96 13.29 12.93 14.6 10.65 15.47L8.5 13.37C9.42 11.06 10.73 9.03 12.42 7.34C15.18 4.58 17.64 4 19.22 4Z\"/></svg>Start a project</a>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 22px; border-radius: 8px; border: 2px solid transparent; font-family: Inter, system-ui, sans-serif; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; } .ds-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); } .ds-btn:focus-visible { outline: 3px solid #F26B1D; outline-offset: 2px; box-shadow: 0 0 0 5px #0F2A44; } .ds-btn-accent { background: #F26B1D; color: #0F2A44; }"
+      "description": "The main action, e.g. Start a project. Navy text on rocket orange, ink outline and offset shadow.",
+      "html": "<a class=\"ds-btn ds-btn-accent\" href=\"#\">Start a project</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 24px; border-radius: 999px; border: 3px solid #0F2A44; box-shadow: 4px 4px 0 #0F2A44; font-family: 'Bowlby One SC', Impact, sans-serif; font-size: 1rem; letter-spacing: 0.04em; line-height: 1.1; text-decoration: none; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; } .ds-btn:hover, .ds-btn:focus-visible { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #0F2A44; } .ds-btn:focus-visible { outline: 3px solid #0F2A44; outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-btn:hover, .ds-btn:focus-visible { transform: none; } } .ds-btn-accent { background: #F26B1D; color: #0F2A44; }"
     },
     {
-      "name": "Primary Button",
+      "name": "Paper Button",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Navy button for actions on light backgrounds, e.g. Visit site.",
-      "html": "<a class=\"ds-btn-primary\" href=\"#\">Visit site</a>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 22px; border-radius: 8px; border: 2px solid transparent; background: #0F2A44; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; font-size: 1.0625rem; font-weight: 700; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease; } .ds-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); } .ds-btn-primary:focus-visible { outline: 3px solid #F26B1D; outline-offset: 2px; box-shadow: 0 0 0 5px #0F2A44; }"
+      "refersTo": "button-paper",
+      "description": "Secondary action, e.g. Call or text.",
+      "html": "<a class=\"ds-btn ds-btn-paper\" href=\"#\">Call or text (407) 873-8425</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 24px; border-radius: 999px; border: 3px solid #0F2A44; box-shadow: 4px 4px 0 #0F2A44; font-family: 'Bowlby One SC', Impact, sans-serif; font-size: 1rem; letter-spacing: 0.04em; line-height: 1.1; text-decoration: none; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; } .ds-btn:hover, .ds-btn:focus-visible { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #0F2A44; } .ds-btn:focus-visible { outline: 3px solid #0F2A44; outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-btn:hover, .ds-btn:focus-visible { transform: none; } } .ds-btn-paper { background: #FFFDF7; color: #0F2A44; }"
     },
     {
-      "name": "Outline Button (on navy)",
+      "name": "Navy Button",
       "kind": "button",
-      "refersTo": "button-outline-light",
-      "description": "Secondary action on the navy hero or footer, e.g. See my work.",
-      "html": "<div class=\"ds-navy-ground\"><a class=\"ds-btn-outline-light\" href=\"#\">See my work</a></div>",
-      "css": ".ds-navy-ground { background: #0F2A44; padding: 24px; } .ds-btn-outline-light { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 22px; border-radius: 8px; border: 2px solid #FFFFFF; background: transparent; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; font-size: 1.0625rem; font-weight: 700; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease; } .ds-btn-outline-light:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); } .ds-btn-outline-light:focus-visible { outline: 3px solid #F26B1D; outline-offset: 2px; box-shadow: 0 0 0 5px #FFFFFF; }"
+      "refersTo": "button-navy",
+      "description": "Tertiary action, e.g. Visit site.",
+      "html": "<a class=\"ds-btn ds-btn-navy\" href=\"#\">Visit site</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 24px; border-radius: 999px; border: 3px solid #0F2A44; box-shadow: 4px 4px 0 #0F2A44; font-family: 'Bowlby One SC', Impact, sans-serif; font-size: 1rem; letter-spacing: 0.04em; line-height: 1.1; text-decoration: none; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; } .ds-btn:hover, .ds-btn:focus-visible { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #0F2A44; } .ds-btn:focus-visible { outline: 3px solid #0F2A44; outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-btn:hover, .ds-btn:focus-visible { transform: none; } } .ds-btn-navy { background: #0F2A44; color: #F4ECD8; }"
     },
     {
       "name": "Service Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "White card with a round navy icon, a bold name and a muted description.",
-      "html": "<div class=\"ds-card\"><span class=\"ds-card-icon\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M3 4h18v12H3V4m0 14h8v2H3v-2m10 0h8v2h-8v-2Z\"/></svg></span><div><h4 class=\"ds-card-name\">Websites That Work</h4><p class=\"ds-card-text\">Fast, mobile-friendly sites with a lead form that lands in your inbox or CRM.</p></div></div>",
-      "css": ".ds-card { display: flex; gap: 16px; padding: 20px; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.12); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); max-width: 520px; font-family: Inter, system-ui, sans-serif; } .ds-card-icon { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: #0F2A44; color: #FFFFFF; } .ds-card-name { margin: 0 0 4px; font-size: 1.125rem; font-weight: 700; color: #0F2A44; } .ds-card-text { margin: 0; color: #3B4A5A; line-height: 1.6; }"
+      "description": "Paper card with a 2px navy outline and a 6px offset navy shadow.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-name\">Websites</h3><p class=\"ds-card-text\">Fast, mobile-friendly sites with a lead form that sends every inquiry straight to your inbox.</p></div>",
+      "css": ".ds-card { background: #FFFDF7; border: 2px solid #0F2A44; border-radius: 12px; box-shadow: 6px 6px 0 #0F2A44; padding: 20px; color: #0F2A44; } .ds-card-name { font-family: 'Bowlby One SC', Impact, sans-serif; font-size: 1.25rem; font-weight: 400; margin: 0 0 8px; } .ds-card-text { font-family: Inter, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; color: #3B4A5A; margin: 0; }"
     },
     {
       "name": "Filter Chip",
       "kind": "chip",
       "refersTo": "filter-chip",
-      "description": "Portfolio category toggles; navy fill when selected.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">Website</button></div>",
-      "css": ".ds-chips { display: flex; gap: 8px; } .ds-chip { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 2px solid #0F2A44; background: #FFFFFF; color: #0F2A44; font-family: Inter, system-ui, sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; } .ds-chip[aria-pressed='true'] { background: #0F2A44; color: #FFFFFF; } .ds-chip:focus-visible { outline: 3px solid #F26B1D; outline-offset: 2px; box-shadow: 0 0 0 5px #0F2A44; }"
+      "description": "Portfolio category toggle; navy fill when selected.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">All</button><button class=\"ds-chip\" aria-pressed=\"true\">Websites</button>",
+      "css": ".ds-chip { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 2px solid #0F2A44; background: #FFFDF7; color: #0F2A44; font-family: 'Bowlby One SC', Impact, sans-serif; font-size: 0.875rem; letter-spacing: 0.06em; margin-right: 8px; } .ds-chip[aria-pressed=\"true\"] { background: #0F2A44; color: #F4ECD8; }"
     },
     {
       "name": "Town Pill",
       "kind": "chip",
       "refersTo": "town-pill",
-      "description": "Service-area town with an orange map pin.",
-      "html": "<span class=\"ds-town\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 11.5A2.5 2.5 0 0 1 9.5 9A2.5 2.5 0 0 1 12 6.5A2.5 2.5 0 0 1 14.5 9a2.5 2.5 0 0 1-2.5 2.5M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Z\"/></svg>Palm Bay</span>",
-      "css": ".ds-town { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; background: #F7F7F4; border: 1px solid rgba(0,0,0,0.12); color: #0F2A44; font-family: Inter, system-ui, sans-serif; font-weight: 600; } .ds-town svg { color: #C2410C; }"
+      "description": "Service-area town with a rust map pin.",
+      "html": "<span class=\"ds-town\"><span class=\"ds-pin\" aria-hidden=\"true\">●</span>Palm Bay</span>",
+      "css": ".ds-town { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid #0F2A44; background: #FFFDF7; color: #0F2A44; font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 1.0625rem; } .ds-pin { color: #A83F16; }"
+    },
+    {
+      "name": "Project Label",
+      "kind": "badge",
+      "refersTo": "project-label",
+      "description": "Visible \"Concept\" label on a portfolio card.",
+      "html": "<span class=\"ds-label\">Concept</span>",
+      "css": ".ds-label { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #0F2A44; color: #F4ECD8; font-family: 'Bowlby One SC', Impact, sans-serif; font-size: 0.875rem; letter-spacing: 0.06em; }"
     },
     {
       "name": "Navigation Bar",
-      "kind": "nav",
+      "kind": "navigation",
       "refersTo": "nav-link",
-      "description": "Sticky navy header with uppercase links; current section underlined in orange.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"location\">Services</a><a href=\"#\">Portfolio</a><a href=\"#\">About</a></nav>",
-      "css": ".ds-nav { display: flex; gap: 2px; padding: 10px 16px; background: #0F2A44; box-shadow: 0 2px 8px rgba(0,0,0,0.25); } .ds-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 4px; color: #FFFFFF; text-decoration: none; font-family: Inter, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; } .ds-nav a:hover { background: rgba(255,255,255,0.12); } .ds-nav a[aria-current='location'] { font-weight: 800; box-shadow: inset 0 -3px 0 #F26B1D; } .ds-nav a:focus-visible { outline: 3px solid #F26B1D; outline-offset: 2px; }"
+      "description": "Navy header with cream Bowlby links; mustard underline on the current section.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Services</a><a href=\"#\" aria-current=\"true\">Portfolio</a><a href=\"#\">About</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 4px; background: #0F2A44; padding: 10px 16px; } .ds-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 6px; color: #F4ECD8; font-family: 'Bowlby One SC', Impact, sans-serif; font-size: 0.875rem; letter-spacing: 0.06em; text-decoration: none; } .ds-nav a[aria-current] { box-shadow: inset 0 -3px 0 #E8B04B; }"
     },
     {
       "name": "Section Title",
-      "kind": "custom",
+      "kind": "heading",
       "refersTo": "headline",
-      "description": "Signature: uppercase Space Grotesk title with a short orange bar beneath, then a muted lead.",
-      "html": "<div class=\"ds-section-head\"><h2 class=\"ds-section-title\">Services</h2><p class=\"ds-section-lead\">What Made By Sadegh can help you with</p></div>",
-      "css": ".ds-section-head { text-align: center; padding: 16px; background: #F7F7F4; } .ds-section-title { margin: 0 0 12px; font-family: 'Space Grotesk', 'Arial Narrow', Arial, sans-serif; font-size: 2.2rem; font-weight: 700; line-height: 1.2; letter-spacing: 0.01em; text-transform: uppercase; color: #0F2A44; } .ds-section-title::after { content: ''; display: block; width: 64px; height: 4px; margin: 14px auto 0; border-radius: 2px; background: #F26B1D; } .ds-section-lead { margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 1.125rem; color: #3B4A5A; }"
+      "description": "Centred Bowlby section title with the teal bar beneath.",
+      "html": "<h2 class=\"ds-title\">Services</h2>",
+      "css": ".ds-title { font-family: 'Bowlby One SC', Impact, sans-serif; font-weight: 400; font-size: clamp(1.75rem, 1.25rem + 2vw, 2.25rem); line-height: 1.15; color: #0F2A44; text-align: center; text-wrap: balance; } .ds-title::after { content: ''; display: block; width: 64px; height: 4px; margin: 14px auto 0; border-radius: 2px; background: #2E8C88; }"
     }
   ],
   "narrative": {
-    "northStar": "Simple, Professional, Modern, Local",
-    "overview": "A plain-spoken site for a one-person studio in Palm Bay. It should read like the person behind it: confident, technical and precise, but warm and easy to reach. Every element has a job. Decoration only appears where it carries the brand, as the faint orbit from the logo behind the hero or the short orange bar under each section title.\n\nThe look rests on two brand colours taken from the logo: a deep navy that carries the structure (header, hero, footer, headings, body text) and a bright orange used sparingly as the signal. Light, slightly warm paper and white cards alternate down the page for rhythm. Headings are bold, uppercase Space Grotesk, which gives the technical, engineered edge; body copy is Inter at a comfortable reading size. Density is moderate: generous section padding, centred section heads, and cards in a simple responsive grid.\n\nAccessibility is part of the look, not an afterthought: every colour pair passes WCAG AA (checked by `npm run check`), every control is at least 44px tall, keyboard focus always shows, and motion stops for visitors who ask for less.",
+    "northStar": "Space Coast '62",
+    "overview": "The site borrows the look of early-1960s Space Coast signage: cream paper, a deep launch-night navy, a rocket-orange button, a mustard sparkle and a teal orbit ring. It is a period flavour, not a costume. The qualities underneath stay the same as before: simple, professional and local, and above all easy to read. When a retro touch would cost readability, the touch goes.\n\nThe page is cream with paper-white cards. Navy carries the structure: text, outlines, the header and the footer. Headings, buttons and short labels are set in Bowlby One SC, a heavy, small-caps poster face. There is one Yellowtail script line on the page, the hero tagline \"Made to work.\" Everything people actually read is Inter at a generous size. Buttons and cards share the signature detail, a navy outline with a hard, offset navy shadow, like a screen-printed sticker.\n\nAccessibility is part of the look:\n- Every text colour pair passes WCAG AA, checked by `npm run check`.\n- Every control is at least 44px tall.\n- Keyboard focus always shows.\n- Motion stops for visitors who ask for less.",
     "keyCharacteristics": [
-      "Navy structure, orange signal, light paper ground",
-      "Uppercase Space Grotesk headings over Inter body text",
-      "Short orange accent bar under every section title",
-      "Soft, low shadows on white cards; small lift on hover",
-      "Centred, single-column story down one page",
+      "Cream ground, paper cards, navy structure, rocket-orange main button",
+      "Bowlby One SC for headings, buttons and labels; Yellowtail for the one tagline; Inter for reading",
+      "Navy outline with a hard offset navy shadow on buttons and cards",
+      "Starburst, orbit ring and mustard sparkle as the only decoration, never behind text",
+      "Orbit, the robot mascot, only in About, the project form heading and a 404 page (the site has no 404 page yet)",
       "Contrast-checked colour pairs and visible focus everywhere"
     ],
     "rules": [
       {
-        "name": "The Navy-on-Orange Rule",
-        "body": "Anything sitting on Ignition Orange uses navy text, never white.",
+        "name": "The Rocket Rule",
+        "body": "Rocket Orange is for buttons, with navy text. It is never text, never a thin line, never a focus ring and never white-on-orange (paper on orange is 2.99:1).",
         "section": "colors"
       },
       {
-        "name": "The Signal Rule",
-        "body": "Orange marks what to notice or press: a bar, an edge, a button, a focus ring. It is never a large background area.",
+        "name": "The Rust Rule",
+        "body": "Any orange-family colour that has to be read on a light background is Rust (#A83F16).",
         "section": "colors"
       },
       {
-        "name": "The Two-Oranges Rule",
-        "body": "Bright orange (#F26B1D) for fills and thick marks; text-weight orange (#C2410C) for anything that must be read on a light background.",
+        "name": "The Always-Visible Focus Rule",
+        "body": "Keyboard focus is a 3px navy outline on light backgrounds (cream, paper) and a 3px cream outline on navy backgrounds (header, footer), so it is always at least 12:1 against what is behind it. Never orange.",
         "section": "colors"
       },
       {
-        "name": "The Uppercase Heading Rule",
-        "body": "Display, headline and title text is uppercase Space Grotesk. Body, card names and buttons stay in sentence case Inter.",
+        "name": "The Decoration-Only Rule",
+        "body": "Mustard, Teal and Ink never carry text or meaning by colour alone. Remove them and the page must still say the same thing.",
+        "section": "colors"
+      },
+      {
+        "name": "The Short-Shout Rule",
+        "body": "Bowlby One SC is for headings, buttons and labels of a few words. Never a sentence, never a paragraph, never below 0.875rem (14px).",
+        "section": "typography"
+      },
+      {
+        "name": "The One-Script Rule",
+        "body": "Yellowtail appears once on the page, in the hero tagline. Never in paragraphs, buttons or headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reading Rule",
+        "body": "Inter is never below 1.0625rem (17px), with line height 1.6 and lines no wider than about 70 characters.",
         "section": "typography"
       },
       {
@@ -280,26 +313,32 @@
         "section": "typography"
       },
       {
-        "name": "The Quiet Lift Rule",
-        "body": "Depth is a hint, never a feature: one soft card shadow at rest, a 1px lift on hover, nothing more.",
+        "name": "The Off-Register Rule",
+        "body": "Shadows are solid navy, offset down and right, with no blur. No soft shadows, glows, glass or gradients.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** take every colour and font from the CSS variables fed by `site-config.js` (`theme`); components never contain hex values.",
-      "**Do** put navy text on Ignition Orange, and use #C2410C for any orange text on a light background.",
-      "**Do** keep every tap target at least 44px tall (buttons 48px).",
-      "**Do** show a visible keyboard focus ring (3px orange outline plus navy ring) on every interactive element.",
-      "**Do** set section titles uppercase in Space Grotesk with the orange bar beneath.",
-      "**Do** switch off animation and smooth scrolling under `prefers-reduced-motion`."
+      "Do take every colour and font from the CSS variables fed by `site-config.js` (`theme`). Components contain no hex values, except the status colours, which are fixed in the template.",
+      "Do put navy text on Rocket Orange, and use Rust for any orange-family text on a light background.",
+      "Do keep every tap target at least 44 × 44px (buttons 48px tall).",
+      "Do show a visible keyboard focus ring on every interactive element (3px navy, or cream on navy).",
+      "Do use `text-wrap: balance` on headings and `text-wrap: pretty` on paragraphs, so lines don't end on a lone word.",
+      "Do switch off movement and smooth scrolling under `prefers-reduced-motion`.",
+      "Do drop any retro touch that hurts readability."
     ],
     "donts": [
-      "**Don't** put white text on Ignition Orange (3.05:1 fails WCAG AA).",
-      "**Don't** use bright orange (#F26B1D) for text or thin lines on paper or white.",
-      "**Don't** use orange as a large background area; it is the signal, not the ground.",
-      "**Don't** use Arial on the site; it is reserved for HTML emails.",
-      "**Don't** add heavy shadows, glass effects or gradients beyond the hero's photo overlay.",
-      "**Don't** change layout, components or styling in ways that alter client sites built from the same template; new looks go behind optional config keys."
+      "Don't put text on any pattern, starburst or orbit art.",
+      "Don't use side-stripe borders (a coloured bar on one edge of a card, notice or aside).",
+      "Don't use gradient text or text shadows on headlines.",
+      "Don't use Rocket Orange for text, thin lines or focus rings, or put white or paper text on it.",
+      "Don't use Mustard or Teal for text.",
+      "Don't set Bowlby One SC below 14px or for anything longer than a short phrase.",
+      "Don't use Yellowtail anywhere but the hero tagline.",
+      "Don't set Inter below 17px, or paragraphs wider than about 70 characters.",
+      "Don't use soft blurred shadows, glass effects or gradients.",
+      "Don't use Arial on the site; it is reserved for HTML emails.",
+      "Don't change layout, components or styling in ways that alter client sites built from the same template. New looks go behind optional config keys."
     ]
   }
 }

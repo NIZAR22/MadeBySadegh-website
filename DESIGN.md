@@ -3,48 +3,78 @@ name: Made By Sadegh
 description: Websites, automation and AI for small businesses in Brevard County. Made to work.
 colors:
   night-launch-navy: "#0F2A44"
-  on-navy-white: "#FFFFFF"
-  ignition-orange: "#F26B1D"
-  ignition-orange-text: "#C2410C"
-  coastal-paper: "#F7F7F4"
-  card-white: "#FFFFFF"
-  ink-navy: "#0F2A44"
+  rocket-orange: "#F26B1D"
+  rust: "#A83F16"
+  mustard: "#E8B04B"
+  atomic-teal: "#2E8C88"
+  cream: "#F4ECD8"
+  paper: "#FFFDF7"
+  ink: "#1A1A1A"
   slate-muted: "#3B4A5A"
-  hairline: "rgba(0, 0, 0, 0.12)"
+  error-red: "#B3261E"
+  error-notice-text: "#7A1C14"
+  error-notice-bg: "#FDECEA"
+  success-green: "#2E7D32"
+  success-notice-text: "#1B4D1F"
+  success-notice-bg: "#EAF4EA"
 typography:
   display:
-    fontFamily: "Space Grotesk, Arial Narrow, Arial, sans-serif"
-    fontSize: "clamp(2rem, 5.5vw, 3.6rem)"
-    fontWeight: 700
-    lineHeight: 1.2
+    fontFamily: "Bowlby One SC, Impact, sans-serif"
+    fontSize: "clamp(2.25rem, 1.5rem + 3.2vw, 3.5rem)"
+    fontWeight: 400
+    lineHeight: 1.1
     letterSpacing: "0.01em"
   headline:
-    fontFamily: "Space Grotesk, Arial Narrow, Arial, sans-serif"
-    fontSize: "clamp(1.9rem, 4vw, 2.6rem)"
-    fontWeight: 700
-    lineHeight: 1.2
+    fontFamily: "Bowlby One SC, Impact, sans-serif"
+    fontSize: "clamp(1.75rem, 1.25rem + 2vw, 2.25rem)"
+    fontWeight: 400
+    lineHeight: 1.15
     letterSpacing: "0.01em"
   title:
-    fontFamily: "Space Grotesk, Arial Narrow, Arial, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 700
+    fontFamily: "Bowlby One SC, Impact, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 400
     lineHeight: 1.2
-  body:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif"
+    letterSpacing: "0.02em"
+  button:
+    fontFamily: "Bowlby One SC, Impact, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.1
+    letterSpacing: "0.04em"
   label:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif"
+    fontFamily: "Bowlby One SC, Impact, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 600
+    fontWeight: 400
     lineHeight: 1.2
     letterSpacing: "0.06em"
+  tagline:
+    fontFamily: "Yellowtail, cursive"
+    fontSize: "clamp(1.75rem, 1.25rem + 2vw, 2.5rem)"
+    fontWeight: 400
+    lineHeight: 1.2
+  lead:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  body:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.6
+  body-strong:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 700
+    lineHeight: 1.6
 rounded:
-  sm: "4px"
-  md: "8px"
-  lg: "10px"
+  bar: "2px"
+  sm: "6px"
+  field: "8px"
+  card: "12px"
   pill: "999px"
+  round: "50%"
 spacing:
   xs: "8px"
   sm: "12px"
@@ -53,51 +83,56 @@ spacing:
   section: "64px"
   section-mobile: "48px"
 components:
-  button-primary:
-    backgroundColor: "{colors.night-launch-navy}"
-    textColor: "{colors.on-navy-white}"
-    rounded: "{rounded.md}"
-    padding: "10px 22px"
-    height: "48px"
   button-accent:
-    backgroundColor: "{colors.ignition-orange}"
+    backgroundColor: "{colors.rocket-orange}"
     textColor: "{colors.night-launch-navy}"
-    rounded: "{rounded.md}"
-    padding: "10px 22px"
+    typography: "{typography.button}"
+    rounded: "{rounded.pill}"
+    padding: "12px 24px"
     height: "48px"
-  button-outline:
-    backgroundColor: "transparent"
+  button-paper:
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.night-launch-navy}"
-    rounded: "{rounded.md}"
-    padding: "10px 22px"
+    typography: "{typography.button}"
+    rounded: "{rounded.pill}"
+    padding: "12px 24px"
     height: "48px"
-  button-outline-light:
-    backgroundColor: "transparent"
-    textColor: "{colors.on-navy-white}"
-    rounded: "{rounded.md}"
-    padding: "10px 22px"
+  button-navy:
+    backgroundColor: "{colors.night-launch-navy}"
+    textColor: "{colors.cream}"
+    typography: "{typography.button}"
+    rounded: "{rounded.pill}"
+    padding: "12px 24px"
     height: "48px"
   card:
-    backgroundColor: "{colors.card-white}"
-    rounded: "{rounded.lg}"
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.card}"
     padding: "20px"
   filter-chip:
-    backgroundColor: "{colors.card-white}"
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.night-launch-navy}"
+    typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: "8px 18px"
     height: "44px"
   filter-chip-selected:
     backgroundColor: "{colors.night-launch-navy}"
-    textColor: "{colors.on-navy-white}"
+    textColor: "{colors.cream}"
     rounded: "{rounded.pill}"
   town-pill:
-    backgroundColor: "{colors.coastal-paper}"
-    textColor: "{colors.ink-navy}"
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.night-launch-navy}"
     rounded: "{rounded.pill}"
     padding: "8px 16px"
+    height: "44px"
+  project-label:
+    backgroundColor: "{colors.night-launch-navy}"
+    textColor: "{colors.cream}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "4px 12px"
   nav-link:
-    textColor: "{colors.on-navy-white}"
+    textColor: "{colors.cream}"
     typography: "{typography.label}"
     rounded: "{rounded.sm}"
     padding: "0 10px"
@@ -108,137 +143,208 @@ components:
 
 ## Overview
 
-**Creative North Star: "Simple, Professional, Modern, Local"**
+**Creative North Star: "Space Coast '62"**
 
-A plain-spoken site for a one-person studio in Palm Bay. It should read like the person behind it: confident, technical and precise, but warm and easy to reach. Every element has a job. Decoration only appears where it carries the brand, as the faint orbit from the logo behind the hero or the short orange bar under each section title.
+The site borrows the look of early-1960s Space Coast signage: cream paper, a deep launch-night navy, a rocket-orange button, a mustard sparkle and a teal orbit ring. It is a period flavour, not a costume. The qualities underneath stay the same as before: simple, professional and local, and above all easy to read. When a retro touch would cost readability, the touch goes.
 
-The look rests on two brand colours taken from the logo: a deep navy that carries the structure (header, hero, footer, headings, body text) and a bright orange used sparingly as the signal. Light, slightly warm paper and white cards alternate down the page for rhythm. Headings are bold, uppercase Space Grotesk, which gives the technical, engineered edge; body copy is Inter at a comfortable reading size. Density is moderate: generous section padding, centred section heads, and cards in a simple responsive grid.
+The page is cream with paper-white cards. Navy carries the structure: text, outlines, the header and the footer. Headings, buttons and short labels are set in Bowlby One SC, a heavy, small-caps poster face. There is one Yellowtail script line on the page, the hero tagline "Made to work." Everything people actually read is Inter at a generous size. Buttons and cards share the signature detail, a navy outline with a hard, offset navy shadow, like a screen-printed sticker.
 
-Accessibility is part of the look, not an afterthought: every colour pair passes WCAG AA (checked by `npm run check`), every control is at least 44px tall, keyboard focus always shows, and motion stops for visitors who ask for less.
+Accessibility is part of the look:
+- Every text colour pair passes WCAG AA, checked by `npm run check`.
+- Every control is at least 44px tall.
+- Keyboard focus always shows.
+- Motion stops for visitors who ask for less.
 
 **Key Characteristics:**
-- Navy structure, orange signal, light paper ground
-- Uppercase Space Grotesk headings over Inter body text
-- Short orange accent bar under every section title
-- Soft, low shadows on white cards; small lift on hover
-- Centred, single-column story down one page
+- Cream ground, paper cards, navy structure, rocket-orange main button
+- Bowlby One SC for headings, buttons and labels; Yellowtail for the one tagline; Inter for reading
+- Navy outline with a hard offset navy shadow on buttons and cards
+- Starburst, orbit ring and mustard sparkle as the only decoration, never behind text
+- Orbit, the robot mascot, only in About, the project form heading and a 404 page (the site has no 404 page yet)
 - Contrast-checked colour pairs and visible focus everywhere
 
 ## Colors
 
-Two brand colours from the logo, a darker orange for text, and quiet neutrals. All of them are set in `site-config.js` (`theme`), not in components.
+All colours are set in `site-config.js` (`theme`), not in components. Ratios below are WCAG contrast ratios: AA needs 4.5:1 for body text, 3:1 for large text (24px+, or 19px+ bold) and for non-text marks such as borders, focus rings and icons.
 
 ### Primary
-- **Night-Launch Navy** (#0F2A44): the structural colour. Header bar, hero background, footer, primary buttons, headings and body text. White on it is 14.63:1.
+- **Night-Launch Navy** (#0F2A44): the structure. Body text, headings, outlines, offset shadows, the header bar and the footer. It is 12.43:1 on cream and 14.39:1 on paper. Cream on navy is 12.43:1.
 
 ### Secondary
-- **Ignition Orange** (#F26B1D): the signal. Accent buttons, the bar under section titles, the footer's top edge, the active-menu underline, focus rings, the bullets between hero trust points. Text on it is always navy (4.81:1); white on it fails contrast.
-- **Ignition Orange, text weight** (#C2410C): the darker orange used wherever orange is text or a thin line on a light background: inline links, category labels, town-pill pins, focused form-field borders and labels. 4.82:1 on paper, 5.18:1 on white.
+- **Rocket Orange** (#F26B1D): **buttons only**, always with navy text (4.81:1). It is never text, a thin line or a focus ring on a light background, because it is only 2.59:1 on cream.
+- **Rust** (#A83F16): links and small accent text on light backgrounds, the Yellowtail tagline, and town-pill pins. It is 5.27:1 on cream and 6.09:1 on paper, so it passes AA at any size with a safe margin. Focused form fields use it for their border and label.
+- **Atomic Teal** (#2E8C88): non-text accents only, at 3.42:1 on cream and 3.95:1 on paper. It colours orbit rings, the bar under section titles and the separators between hero trust points. It is never text, because it fails 4.5:1.
+- **Mustard** (#E8B04B): decoration only. It is the starburst behind the badge, the 4-point sparkle, the active-menu underline on the navy header (7.49:1 there) and the footer's top edge. It is never text, and never the only way something is shown on cream (1.66:1).
 
 ### Neutral
-- **Coastal Paper** (#F7F7F4): the page background; a faintly warm off-white.
-- **Card White** (#FFFFFF): cards and every other section, alternating with paper.
-- **Ink Navy** (#0F2A44): body text; the same navy as the primary.
-- **Slate Muted** (#3B4A5A): secondary text, section leads, service descriptions, resting form-field borders. 8.46:1 or better.
-- **Hairline** (rgba(0, 0, 0, 0.12)): 1px card and pill borders.
+- **Cream** (#F4ECD8): the page background, alternating with paper section by section.
+- **Paper** (#FFFDF7): cards, form panels, and every other section.
+- **Slate Muted** (#3B4A5A): secondary text, section leads, card descriptions and resting form-field borders. It is 7.71:1 on cream and 8.93:1 on paper.
+- **Ink** (#1A1A1A): the mascot's outlines only, inside the Orbit artwork. Never used in CSS.
+
+### Status
+These are not brand colours. They appear only in the project form.
+- **Error Red** (#B3261E): field error messages, error borders and the captcha help line. It is 5.55:1 on cream and 6.43:1 on paper, and paper text on it is 6.43:1.
+- **Error notice** (#7A1C14 text on #FDECEA): the "couldn't send" panel, at 9.16:1.
+- **Success Green** (#2E7D32): the success panel's border and icon. As text it is only allowed on paper (5.04:1), because it fails on cream (4.35:1).
+- **Success notice** (#1B4D1F text on #EAF4EA): the "request sent" panel, at 8.75:1.
+
+Facebook blue is not part of this system. The site has no Facebook link, so the template's Facebook button never renders. If a Facebook link is added later, the button must be restyled to these colours first.
 
 ### Named Rules
-**The Navy-on-Orange Rule.** Anything sitting on Ignition Orange uses navy text, never white.
+**The Rocket Rule.** Rocket Orange is for buttons, with navy text. It is never text, never a thin line, never a focus ring and never white-on-orange (paper on orange is 2.99:1).
 
-**The Signal Rule.** Orange marks what to notice or press: a bar, an edge, a button, a focus ring. It is never a large background area.
+**The Rust Rule.** Any orange-family colour that has to be read on a light background is Rust (#A83F16).
 
-**The Two-Oranges Rule.** Bright orange (#F26B1D) for fills and thick marks; text-weight orange (#C2410C) for anything that must be read on a light background.
+**The Always-Visible Focus Rule.** Keyboard focus is a 3px navy outline on light backgrounds (cream, paper) and a 3px cream outline on navy backgrounds (header, footer), so it is always at least 12:1 against what is behind it. Never orange.
+
+**The Decoration-Only Rule.** Mustard, Teal and Ink never carry text or meaning by colour alone. Remove them and the page must still say the same thing.
 
 ## Typography
 
-**Display Font:** Space Grotesk (with Arial Narrow, Arial, sans-serif)
-**Body Font:** Inter (with system-ui, Segoe UI, Arial, sans-serif)
+**Display Font:** Bowlby One SC (with Impact, sans-serif)
+**Script Font:** Yellowtail (with cursive)
+**Body Font:** Inter (with system-ui, Segoe UI, sans-serif)
 
-**Character:** Space Grotesk's squared, slightly technical letterforms give the headings a precise, engineered voice; set uppercase and bold they read confident. Inter keeps the body copy neutral and easy to read on a phone.
+**Character:** Bowlby One SC is a heavy, small-caps poster face. Every letter is a capital, so it shouts at length and must stay short. Yellowtail is a 1950s sign-painter script used once, like a signature. Inter does all the reading. Bowlby and Yellowtail each come in a single weight (400), so the `fontWeight` above is 400 by design, not a lighter heading.
 
 ### Hierarchy
-- **Display** (700, clamp(2rem, 5.5vw, 3.6rem), 1.2): the hero headline only. Uppercase, white on navy, max about 920px wide.
-- **Headline** (700, clamp(1.9rem, 4vw, 2.6rem), 1.2): section titles ("Services", "Portfolio"). Uppercase, centred, with the orange bar under them.
-- **Title** (700, 1.5rem, 1.2): group headings inside a section and the footer business name. Uppercase.
-- **Body** (400, 1rem, 1.6): all copy. Section leads step up to 1.125rem in Slate Muted, max 720px wide. Card names use Inter 700 at about 1.06–1.125rem.
-- **Label** (600, 0.875rem, 0.06em, uppercase): desktop menu entries. The header tagline uses 700 at 0.75rem uppercase.
+Every font size on the site is one of these. Sizes are in rem (1rem = 16px).
+
+| Role | Font | Size | Line height | Used for |
+|---|---|---|---|---|
+| Display | Bowlby One SC | clamp(2.25rem, 1.5rem + 3.2vw, 3.5rem): 36px on phones up to 56px on desktop | 1.1 | The hero H1 only |
+| Headline | Bowlby One SC | clamp(1.75rem, 1.25rem + 2vw, 2.25rem): 28–36px | 1.15 | Section titles (H2) |
+| Title | Bowlby One SC | 1.25rem (20px) | 1.2 | Card names, group headings (H3), the footer business name |
+| Button | Bowlby One SC | 1rem (16px) | 1.1 | Every button |
+| Label | Bowlby One SC | 0.875rem (14px) | 1.2 | Desktop menu links, filter chips, the portfolio "Concept" label, the header wordmark's small line |
+| Tagline | Yellowtail | clamp(1.75rem, 1.25rem + 2vw, 2.5rem): 28–40px | 1.2 | The hero tagline "Made to work." only |
+| Lead | Inter 400 | 1.25rem (20px) | 1.5 | Hero sub line and section leads, in Slate Muted |
+| Body | Inter 400 / 700 | 1.0625rem (17px) | 1.6 | All other copy: card descriptions, About text, form labels, input text, field hints and errors, town pills, contact details, footer text |
+
+Measure: paragraphs are at most `70ch` wide, and leads are at most `60ch`.
+
+Icons are sized separately from text: 1.5rem (24px) inline and in buttons, and 3rem (48px) for the service-card icons. The Orbit avatar in the form heading is 48px.
+
+**The one exception below 17px:** Vuetify's outlined fields shrink the floating label to 75% (about 12.75px) once a field has a value. That label repeats a visible field name above content the visitor typed, and it is Vuetify's own behaviour across every client site. Step 6 checks whether it reads well enough; if not, it gets an override.
 
 ### Named Rules
-**The Uppercase Heading Rule.** Display, headline and title text is uppercase Space Grotesk. Body, card names and buttons stay in sentence case Inter.
+**The Short-Shout Rule.** Bowlby One SC is for headings, buttons and labels of a few words. Never a sentence, never a paragraph, never below 0.875rem (14px).
+
+**The One-Script Rule.** Yellowtail appears once on the page, in the hero tagline. Never in paragraphs, buttons or headings.
+
+**The Reading Rule.** Inter is never below 1.0625rem (17px), with line height 1.6 and lines no wider than about 70 characters.
 
 **The Email Exception Rule.** HTML emails (the EmailJS quote notification table) use Arial 14px, because mail apps only have web-safe fonts, with grey labels (#5B616B) and navy values (#0F2A44). Arial and that grey appear nowhere on the site itself.
 
 ## Layout
 
-One long page in a fixed order: hero, services, portfolio, about, service area, project form, contact, footer. Content sits in a centred container up to 1160px wide with 16px side gutters. Sections have 64px vertical padding (48px at 600px and below) and alternate between paper and white backgrounds.
+One long page in this order: hero, services, portfolio, why choose, about, service area, project form, contact, footer. Content sits in a centred container up to 1160px wide with 16px side gutters. Sections have 64px vertical padding (48px at 600px and below) and alternate between cream and paper.
 
-Section heads are centred: a title, its orange bar, then a lead line. Lists of cards use one responsive grid: as many columns as fit, each at least a set width (280px for services, 220px for the "why choose" points), with 20px gaps. A short list stretches to fill the row rather than leaving empty columns. The services grid is capped at two cards per row on this site (`services.maxColumns: 2`), so its four cards show as 2 + 2.
+The hero has two columns on desktop: text on the left, the retro badge art on the right. On phones the art shows small above the H1, or is hidden. The header must never clip it (checked at 1440px).
 
-The header is a sticky 64px navy bar. The footer moves from one column to three at 960px. Hero buttons go full width on phones (600px and below).
+Section heads are centred: a Bowlby title, a teal bar under it, then a lead line. Lists of cards use one responsive grid: as many columns as fit, each at least a set width (280px for services, 220px for the "why choose" points), with 20px gaps. The services grid is capped at two cards per row (`services.maxColumns: 2`), so its four cards show as 2 + 2. Offset shadows must never cause horizontal scrolling. Grids leave room for the 6px shadow on the right and bottom.
+
+The header is a sticky 64px navy bar. The footer moves from one column to three at 960px. Hero buttons go full width on phones (600px and below). On a phone, the first screen shows both the main button and the "Call or text" button.
 
 ## Elevation & Depth
 
-Mostly flat with soft, low shadows. White cards carry a light ambient shadow and a hairline border; the sticky header has a slightly stronger shadow so it separates from the page while scrolling. Buttons lift by 1px with a shadow on hover. There is no layered or glassy depth.
+Flat and graphic. Depth comes from hard, offset navy shadows with no blur, as if the element were printed slightly off-register, not from soft ambient shadows.
 
 ### Shadow Vocabulary
-- **Card** (`box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08)`): every card at rest.
-- **Header** (`box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25)`): the sticky header bar.
-- **Button hover** (`box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18)`): together with a 1px upward lift.
+- **Button** (`box-shadow: 4px 4px 0 #0F2A44`): every button at rest. On hover and keyboard focus the button moves 2px down and right and the shadow drops to 2px, so it looks pressed. Under `prefers-reduced-motion` there is no movement; only the shadow changes.
+- **Card** (`box-shadow: 6px 6px 0 #0F2A44`): every card and the form panel. Cards don't move on hover.
+- **On navy** (header, footer): the outline and shadow switch to cream, because navy on navy disappears.
 
 ### Named Rules
-**The Quiet Lift Rule.** Depth is a hint, never a feature: one soft card shadow at rest, a 1px lift on hover, nothing more.
+**The Off-Register Rule.** Shadows are solid navy, offset down and right, with no blur. No soft shadows, glows, glass or gradients.
 
 ## Shapes
 
-Gently rounded and consistent. Cards use 10px corners, buttons 8px, menu links 4px. Chips, town pills and the floating call button are fully round. Hairline 1px borders frame cards and pills; outline buttons and filter chips use a 2px navy border. The one recurring motif is the orbit from the logo, shown faintly behind the hero text.
+### Corner Radii
+These are all the radii on the site.
+
+| Name | Radius | Used for |
+|---|---|---|
+| Bar | 2px | The teal bar under section titles |
+| Small | 6px | Desktop menu links, phone-menu links, the skip link |
+| Field | 8px | Form fields and the photo-picker tiles |
+| Card | 12px | Cards, the form panel, notices, the About image frame |
+| Pill | 999px | Buttons, filter chips, town pills, the "Concept" label |
+| Round | 50% | Icon circles, the floating call button, the menu button |
+
+### Borders and Motifs
+- Buttons have a 3px navy outline, and cards a 2px navy outline (2px keeps a grid of many cards from looking heavy).
+- Form fields keep a 1px Slate Muted border at rest, 2px Rust when focused.
+- There are no side stripes. A notice or aside has a full border on all sides, never a coloured bar on one edge.
+- The decorative motifs are the starburst (behind the badge), the teal orbit ring, and a small 4-point mustard sparkle. They sit in the art, around headings, or in empty space, and never behind body text.
 
 ## Components
 
 ### Buttons
-Sturdy and clear, with a large tap area and an icon on the left.
-- **Shape:** gently rounded (8px), at least 48px tall (56px for the large size), 2px border.
-- **Primary:** Night-Launch Navy fill, white text, Inter 700 at 1.0625rem, padding 10px 22px.
-- **Accent:** Ignition Orange fill, navy text. The main call to action ("Start a project").
-- **Outline:** transparent with a 2px navy border and navy text; on dark backgrounds (hero, footer) the border and text are white.
-- **Hover / Focus:** lifts 1px with a soft shadow (0.15s). Keyboard focus shows a 3px orange outline plus a navy ring. Disabled buttons drop to 60% opacity with no lift.
+Sticker-like, with a large tap area.
+- **Shape:** pill, at least 48px tall, 3px navy outline, button shadow (above), Bowlby One SC at 1rem.
+- **Accent:** Rocket Orange fill, navy text. The main action ("Start a project", the form's Send button). One per screen.
+- **Paper:** paper fill, navy text. Secondary actions such as "Call or text (407) 873-8425".
+- **Navy:** navy fill, cream text. Tertiary actions such as "Visit site" on portfolio cards.
+- **Desktop menu "Start a project":** the accent button style in a compact size (44px tall, Bowlby at 0.875rem), so it stands out from the plain menu links.
+- **Hover / Focus:** pressed movement (above). Keyboard focus also shows a 3px navy outline 3px outside the button (cream on navy). Disabled buttons drop to 60% opacity with no movement.
 
-### Chips
-- **Filter chips** (portfolio categories): fully round, 44px tall, 2px navy border, white with navy text; when selected, navy fill with white text. Real toggle buttons (`aria-pressed`).
-- **Town pills** (service area): fully round, paper background, hairline border, Inter 600, with a text-weight orange map pin.
+### Chips and Labels
+- **Filter chips** (portfolio categories): pill, 44px tall, 2px navy outline, paper with navy text; when selected, navy fill with cream text. Real toggle buttons (`aria-pressed`).
+- **Town pills** (service area): pill, at least 44px tall, paper, 2px navy outline, Inter 600 at 1.0625rem, Rust map pin.
+- **Project label** ("Concept"): navy pill with cream Bowlby at 0.875rem, at the top of the portfolio card, so the screenshot alone can't read as a client.
 
 ### Cards / Containers
-- **Corner Style:** 10px.
-- **Background:** Card White.
-- **Shadow Strategy:** the card shadow (see Elevation & Depth).
-- **Border:** 1px hairline.
-- **Internal Padding:** 20px for service cards; portfolio cards have a full-bleed screenshot on top and a 14–16px caption below, with the "Visit site" button pinned to the bottom so buttons line up.
+- **Corner Style:** 12px.
+- **Background:** paper.
+- **Border:** 2px navy.
+- **Shadow:** the card shadow (6px 6px 0 navy).
+- **Internal Padding:** 20px for service cards. Portfolio cards have a full-bleed screenshot on top and a 16px caption below, with the button pinned to the bottom so buttons line up.
+- **Notices** (form error, success, info): card shape with a full 2px border in the status colour and the status tint behind. No side stripe.
 
 ### Inputs / Fields
-- **Style:** Vuetify outlined fields in the body font; the resting border is Slate Muted so it passes 3:1.
-- **Focus:** the border turns text-weight orange and 2px thick, and the floating label matches.
-- **Error:** Vuetify's red stays, so a field that needs fixing still looks like one while focused.
+- **Style:** Vuetify outlined fields, Inter at 1.0625rem, 8px corners. The resting border is Slate Muted, so it passes 3:1.
+- **Focus:** the border turns Rust and 2px thick, and the label matches.
+- **Error:** Error Red border and message, so a field that needs fixing still looks like one while focused.
+- **Radio buttons:** each choice has a tap area of at least 44 × 44px.
 
 ### Navigation
-- **Desktop:** icon plus uppercase label (Inter 600, 0.875rem, 0.06em spacing), white on the navy bar, 44px tall, a light white tint on hover. The current section is bold with a 3px orange underline, so it isn't shown by colour alone.
-- **Phones and tablets:** a round menu button at the left opens a drawer. There is no call button in the bar; a floating round call button covers that.
+- **Desktop:** Bowlby labels at 0.875rem, cream on the navy bar, 44px tall, with a light cream tint on hover. The current section has a 3px mustard underline, so it isn't shown by colour alone.
+- **Header brand:** the retro app icon at about 40 × 40px, with "Made By Sadegh" in Bowlby beside it.
+- **Phones and tablets:** a round menu button opens a drawer. The drawer offers Call and Text side by side. A floating round call button, at least 44px, sits in a corner and never covers headings or text.
 
 ### Section Title Bar
-The signature detail: every section title is followed by a 64 × 4px Ignition Orange bar with rounded ends, centred 14px below it.
+Every section title is followed by a 64 × 4px Atomic Teal bar with 2px corners, centred 14px below it. An optional mustard sparkle may sit beside a title if it doesn't look busy.
+
+### Mascot
+Orbit, the robot mascot, appears only in these places:
+- **About:** the full figure, with the alt text "Orbit, the Made By Sadegh robot mascot".
+- **Project form heading:** the 48px avatar. It is decorative (`alt=""`).
+- **404 page:** the full figure. The site has no 404 page yet, so this applies only if one is added.
+
+Nowhere else.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** take every colour and font from the CSS variables fed by `site-config.js` (`theme`); components never contain hex values.
-- **Do** put navy text on Ignition Orange, and use #C2410C for any orange text on a light background.
-- **Do** keep every tap target at least 44px tall (buttons 48px).
-- **Do** show a visible keyboard focus ring (3px orange outline plus navy ring) on every interactive element.
-- **Do** set section titles uppercase in Space Grotesk with the orange bar beneath.
-- **Do** switch off animation and smooth scrolling under `prefers-reduced-motion`.
+- **Do** take every colour and font from the CSS variables fed by `site-config.js` (`theme`). Components contain no hex values, except the status colours, which are fixed in the template.
+- **Do** put navy text on Rocket Orange, and use Rust for any orange-family text on a light background.
+- **Do** keep every tap target at least 44 × 44px (buttons 48px tall).
+- **Do** show a visible keyboard focus ring on every interactive element (3px navy, or cream on navy).
+- **Do** use `text-wrap: balance` on headings and `text-wrap: pretty` on paragraphs, so lines don't end on a lone word.
+- **Do** switch off movement and smooth scrolling under `prefers-reduced-motion`.
+- **Do** drop any retro touch that hurts readability.
 
 ### Don't:
-- **Don't** put white text on Ignition Orange (3.05:1 fails WCAG AA).
-- **Don't** use bright orange (#F26B1D) for text or thin lines on paper or white.
-- **Don't** use orange as a large background area; it is the signal, not the ground.
+- **Don't** put text on any pattern, starburst or orbit art.
+- **Don't** use side-stripe borders (a coloured bar on one edge of a card, notice or aside).
+- **Don't** use gradient text or text shadows on headlines.
+- **Don't** use Rocket Orange for text, thin lines or focus rings, or put white or paper text on it.
+- **Don't** use Mustard or Teal for text.
+- **Don't** set Bowlby One SC below 14px or for anything longer than a short phrase.
+- **Don't** use Yellowtail anywhere but the hero tagline.
+- **Don't** set Inter below 17px, or paragraphs wider than about 70 characters.
+- **Don't** use soft blurred shadows, glass effects or gradients.
 - **Don't** use Arial on the site; it is reserved for HTML emails.
-- **Don't** add heavy shadows, glass effects or gradients beyond the hero's photo overlay.
-- **Don't** change layout, components or styling in ways that alter client sites built from the same template; new looks go behind optional config keys.
+- **Don't** change layout, components or styling in ways that alter client sites built from the same template. New looks go behind optional config keys.
