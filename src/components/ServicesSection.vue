@@ -1,6 +1,6 @@
 <script>
 import SITE from '@site-config'
-import { whyChooseUs, isFilled } from '@/utils/site'
+import { whyChooseUs, isFilled, uiText } from '@/utils/site'
 
 export default {
   name: 'ServicesSection',
@@ -15,6 +15,14 @@ export default {
   computed: {
     groups () {
       return this.site.serviceGroups || []
+    },
+    // Fixed wording, overridable through ui.text 'services.lead' and
+    // 'why.title' (see uiText). Unset: the template's wording.
+    lead () {
+      return uiText(this.site, 'services.lead', 'What {business} can help you with')
+    },
+    whyTitle () {
+      return uiText(this.site, 'why.title', 'Why Choose {business}')
     },
     // Optional services.hideSingleGroupTitle: with exactly one group its
     // <h3> only repeats the section title, so it can be left out. The
@@ -148,7 +156,7 @@ export default {
   <section id="services" class="section" aria-labelledby="services-title">
     <div class="container-narrow">
       <h2 id="services-title" class="section-title">Services</h2>
-      <p class="section-lead">What {{ site.businessName }} can help you with</p>
+      <p class="section-lead">{{ lead }}</p>
 
       <div v-for="(group, groupIndex) in groups" :key="groupIndex" class="group">
         <h3 v-if="groupTitleShown" class="group__title">{{ group.title }}</h3>
@@ -166,7 +174,7 @@ export default {
       <p v-if="footnote" class="footnote">{{ footnote }}</p>
 
       <div v-if="showWhy && reasons.length" class="why">
-        <h3 class="why__title">Why Choose {{ site.businessName }}</h3>
+        <h3 class="why__title">{{ whyTitle }}</h3>
         <ul class="grid" style="--min: 220px; list-style: none; padding: 0; margin: 0;">
           <li v-for="(reason, index) in reasons" :key="index" class="reason">
             <span :class="['mdi', reason.icon]" aria-hidden="true"></span>

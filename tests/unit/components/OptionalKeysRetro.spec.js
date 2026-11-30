@@ -496,3 +496,42 @@ describe('GallerySection: gallery.hideSingleCategory', () => {
     expect(two.findAll('.category').length).toBe(2)
   })
 })
+
+describe('ui.text: services.lead, why.title and contact.lead', () => {
+  it('without the keys: the template wording, with the business name', () => {
+    const site = makeSite()
+    const services = mountWith(ServicesSection, site)
+    expect(services.find('.section-lead').text()).toBe('What Example Home Services can help you with')
+    expect(services.find('.why__title').text()).toBe('Why Choose Example Home Services')
+    expect(mountWith(WhyChooseSection, site).find('#why-title').text()).toBe('Why Choose Example Home Services')
+    const contact = mountWith(ContactSection, site).find('.section-lead')
+    expect(contact.text()).toBe('Get in touch with Example Home Services')
+    expect(contact.find('strong').exists()).toBe(true)
+  })
+
+  it('with the keys: the configured wording in every place', () => {
+    const site = makeSite({ ui: { text: { 'services.lead': 'What I can help you with', 'why.title': 'Why work with me', 'contact.lead': 'Get in touch' } } })
+    const services = mountWith(ServicesSection, site)
+    expect(services.find('.section-lead').text()).toBe('What I can help you with')
+    expect(services.find('.why__title').text()).toBe('Why work with me')
+    expect(mountWith(WhyChooseSection, site).find('#why-title').text()).toBe('Why work with me')
+    expect(mountWith(ContactSection, site).find('.section-lead').text()).toBe('Get in touch')
+  })
+})
+
+describe('Empty site.tagline leaves no empty lines (header, phone menu, footer)', () => {
+  it('with a tagline: shown in all three, as before', () => {
+    const app = mountApp(makeSite())
+    expect(app.find('.brand__tagline').text()).toBe('Your local fixer')
+    expect(app.find('.drawer__tagline').text()).toBe('Your local fixer')
+    expect(mountWith(SiteFooter, makeSite()).find('.footer__trust').text()).toBe('Your local fixer')
+  })
+
+  it("tagline '' and no licensing claim: none of the three elements is rendered", () => {
+    const site = makeSite({ tagline: '' })
+    const app = mountApp(site)
+    expect(app.find('.brand__tagline').exists()).toBe(false)
+    expect(app.find('.drawer__tagline').exists()).toBe(false)
+    expect(mountWith(SiteFooter, site).find('.footer__trust').exists()).toBe(false)
+  })
+})

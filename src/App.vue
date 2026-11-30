@@ -797,7 +797,8 @@ export default {
           >
           <span class="brand__text">
             <span class="brand__name">{{ site.businessName }}</span>
-            <span class="brand__tagline">{{ site.tagline }}</span>
+            <!-- v-if: an empty site.tagline leaves no empty line under the name -->
+            <span v-if="site.tagline" class="brand__tagline">{{ site.tagline }}</span>
           </span>
         </a>
 
@@ -830,7 +831,7 @@ export default {
       <div class="drawer__head">
         <div>
           <p id="drawer-title" class="drawer__name">{{ site.businessName }}</p>
-          <p class="drawer__tagline">{{ site.tagline }}</p>
+          <p v-if="site.tagline" class="drawer__tagline">{{ site.tagline }}</p>
         </div>
         <button
           ref="closeButton"

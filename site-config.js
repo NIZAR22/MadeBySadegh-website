@@ -46,7 +46,10 @@ const SITE = {
   // ---- Identity ----
   businessName: 'Made By Sadegh',
   ownerName: 'Sadegh Hajiazimi',
-  tagline: 'Made to work.',
+  // Empty on purpose (owner's decision, 2026-11-29): "Made to work." shows
+  // only in the hero (hero.tagline), not under the name in the header, the
+  // phone menu and the footer, where it repeated on the first phone screen.
+  tagline: '',
   // What the business does, in a few words. Used in llms.txt and the no-JavaScript fallback.
   industryNoun: 'websites, automation and AI for small businesses',
   // Material Design Icons name (https://pictogrammers.com/library/mdi/) used
@@ -237,6 +240,11 @@ const SITE = {
       'contact.callHint': '',
       'contact.textLink': 'or text me',
       'contact.emailTitle': 'Email Me',
+      // "Click to email" dropped: the card title already says "Email Me"
+      'contact.emailHint': '',
+      'contact.lead': 'Get in touch',
+      'services.lead': 'What I can help you with',
+      'why.title': 'Why work with me',
       // Was "We come to you": web and automation work is remote
       'contact.locationValue': '',
       'quote.lead': 'Tell me about your project and I\'ll get back to you within 1 business day.',
@@ -322,7 +330,8 @@ const SITE = {
     secondaryCta: { label: 'Call or text (407) 873-8425', href: 'tel:+14078738425', icon: 'mdi-phone' },
     // Short trust points shown under the headline. Licensing (when allowed by
     // the flags above) and the ratings are added automatically after these.
-    trustItems: ['Local to Palm Bay', 'One person start to finish', 'Month-to-month care plans']
+    // None of these repeats a Why Choose point below
+    trustItems: ['Palm Bay local', 'Month-to-month care plans', 'Every project quoted up front']
   },
   // Services grid (optional key, see TEMPLATE-CHANGES.md): at most 2 cards
   // per row, so 4 cards show as 2 + 2 instead of 3 + 1 (4 in a row was too
@@ -351,15 +360,17 @@ const SITE = {
   servicesFootnote: 'Not sure what you need? Send me a quick description and I\'ll tell you straight.',
   // "Why choose us" points. A licensing point is added automatically only
   // when the licensing flags allow it.
-  // "One Person, Start to Finish" and "Local and Reachable" were cut: they
-  // repeated the hero's trust points, which now appear only in the hero.
+  // The three real differentiators (owner's wording, 2026-11-29). The hero
+  // trust items were changed at the same time so none of these repeats.
   whyChooseUs: [
-    { icon: 'mdi-cog-sync-outline', title: 'Built to Work', description: 'Every site I build connects to something that saves you time or brings in leads.' }
+    { icon: 'mdi-account-check-outline', title: 'One Person, Start to Finish', description: 'The person you talk to is the person who builds it. No handoffs, no ticket system.' },
+    { icon: 'mdi-factory', title: 'Built to Factory Standards', description: 'I spent years building software that tracks machines and production data, where systems have to run every day. Your website gets the same care.' },
+    { icon: 'mdi-map-marker-outline', title: 'Local and Reachable', description: 'I\'m in Palm Bay. Call or text me directly.' }
   ],
   // Section wording for the gallery (optional keys, see TEMPLATE-CHANGES.md)
   gallery: {
     title: 'Portfolio',
-    lead: 'Live sites I\'ve built. Each one opens in a new tab.',
+    lead: 'Sites I\'ve built and look after.',
     // Optional key: every project is a Website, so the label said nothing
     hideSingleCategory: true
   },
@@ -382,18 +393,18 @@ const SITE = {
       alt: 'Southern and Sons Small Engine Repair homepage'
     },
     {
-      // A concept site, not a client project: worded so it never implies
-      // the business hired Made By Sadegh.
-      title: 'Concept site for a Palm Bay lawn-care business',
-      // Visible tag (optional key), so the screenshot alone can't read as a client
-      label: 'Concept',
+      // A signed client (owner, 2026-11-29); the site is still being built,
+      // so the visible tag (optional key) says so
+      title: 'Tru Lawns: website and Google Business Profile',
+      label: 'In progress',
       category: 'Website',
       description: 'Website, quote form and an AI receptionist plan.',
-      // The GitHub Pages build, not trulawnsfl.com: that domain serves a
-      // separate WordPress site, not this one.
+      // Still the GitHub Pages build: trulawnsfl.com serves the old
+      // WordPress site until the new one goes live there.
+      // TODO: switch url to https://trulawnsfl.com once the new site is live there
       url: 'https://nizar22.github.io/TruLawns-website/',
       image: 'images/portfolio/01-tru-lawns.jpg',
-      alt: 'Homepage of a concept site for a Palm Bay lawn-care business'
+      alt: 'Tru Lawns website homepage'
     }
     // TODO: add Luke's Handyman & Remodeling once nizar22.github.io/LukesRemodeling-website/ is live and not a noindex preview (it returned 404 on 2026-11-24). His business name contains "Handyman", so also add that exact title to ALLOWED_TITLES in tests/unit/build/positioning.spec.js, or the test fails.
   ],

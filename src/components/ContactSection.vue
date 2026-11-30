@@ -67,7 +67,11 @@ export default {
         textLink: t('contact.textLink', 'or text us'),
         emailTitle: t('contact.emailTitle', 'Email Us'),
         emailHint: t('contact.emailHint', 'Click to email', true),
-        locationValue: t('contact.locationValue', 'We come to you', true)
+        locationValue: t('contact.locationValue', 'We come to you', true),
+        // ui.text 'contact.lead' replaces the whole line under the title.
+        // Unset: '' here, and the template shows its own "Get in touch with
+        // <strong>name</strong>" markup instead
+        lead: uiText(this.site, 'contact.lead', '')
       }
     }
   }
@@ -209,7 +213,8 @@ export default {
   <section id="contact" class="section" aria-labelledby="contact-title">
     <div class="container-narrow">
       <h2 id="contact-title" class="section-title">{{ text.title }}</h2>
-      <p class="section-lead">Get in touch with <strong>{{ site.businessName }}</strong></p>
+      <p v-if="text.lead" class="section-lead">{{ text.lead }}</p>
+      <p v-else class="section-lead">Get in touch with <strong>{{ site.businessName }}</strong></p>
 
       <div class="contact-grid">
         <!-- CALL US -->

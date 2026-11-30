@@ -251,7 +251,8 @@ a.footer__contact:focus-visible span:last-child {
             decoding="async"
           >
           <p class="footer__name">{{ site.businessName }}</p>
-          <p class="footer__trust">{{ trustLine }}</p>
+          <!-- v-if: no licensing claim and no tagline leaves no empty line -->
+          <p v-if="trustLine" class="footer__trust">{{ trustLine }}</p>
           <p v-if="licenseText">{{ licenseText }}</p>
           <p v-if="site.footerDescription">{{ site.footerDescription }}</p>
         </div>

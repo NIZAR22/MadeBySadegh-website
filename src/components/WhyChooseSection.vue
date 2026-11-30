@@ -1,6 +1,6 @@
 <script>
 import SITE from '@site-config'
-import { whyChooseUs } from '@/utils/site'
+import { whyChooseUs, uiText } from '@/utils/site'
 
 /**
  * The "why choose" points as a section of their own. Only used when
@@ -21,6 +21,11 @@ export default {
     // The licensing point is only added when the config flags allow it
     reasons () {
       return whyChooseUs(this.site)
+    },
+    // ui.text 'why.title' (shared with the in-Services version). Unset:
+    // the template's "Why Choose <business>"
+    title () {
+      return uiText(this.site, 'why.title', 'Why Choose {business}')
     }
   }
 }
@@ -55,7 +60,7 @@ export default {
 <template>
   <section id="why" class="section" aria-labelledby="why-title">
     <div class="container-narrow">
-      <h2 id="why-title" class="section-title">Why Choose {{ site.businessName }}</h2>
+      <h2 id="why-title" class="section-title">{{ title }}</h2>
       <ul class="grid" style="--min: 220px; list-style: none; padding: 0; margin: 0;">
         <li v-for="(reason, index) in reasons" :key="index" class="reason">
           <span :class="['mdi', reason.icon]" aria-hidden="true"></span>
