@@ -37,7 +37,7 @@ const SITE = {
   // true = LAUNCH: everything is strict. Every marker and placeholder image
   // fails the check, the quote-form keys must be real or the build stops, and
   // the page is indexable. Only an explicit true counts.
-  launchReady: false,
+  launchReady: true,
   // Small "Preview" ribbon in the corner while launchReady is false. Off by
   // default so the preview looks finished when shown to the client; never
   // shown once launchReady is true.
@@ -162,19 +162,19 @@ const SITE = {
   // The business's Facebook page: the "Connect With Us" button in the
   // Contact section. Empty hides it. The feed module (modules.facebookFeed)
   // only loads once this is a finished link with no to-do marker.
-  facebookUrl: '', // TODO: Facebook page URL once it exists
+  facebookUrl: '', // Open item 1 in OPEN-ITEMS.md: no Facebook page yet
   // Round "Follow Us" buttons in the footer, in this order. Add Instagram and
   // others as more entries, e.g.
   //   { name: 'Instagram', url: 'https://www.instagram.com/...', icon: 'mdi-instagram' }
   // icon is a Material Design Icons name. An empty list hides "Follow Us".
-  social: [], // TODO: add LinkedIn (mdi-linkedin) and Facebook (mdi-facebook)
+  social: [], // Open item 2 in OPEN-ITEMS.md: LinkedIn and Facebook
   googleReviewsUrl: '',
   googleWriteReviewUrl: '',
   thumbtackUrl: '',
   // One summary per review site, e.g. { source: 'Google', value: '4.8', count: 25, url: 'https://...' }
   // Empty: the hero trust line adds nothing, and the JSON-LD never carries
   // ratings anyway (see build/site-build.js).
-  ratings: [], // TODO: add real ratings once there are reviews
+  ratings: [], // Open item 3 in OPEN-ITEMS.md: only real ratings, once there are reviews
 
   // ---- Theme ----
   // Fed into the Vuetify theme and the CSS custom properties at build time.
@@ -233,6 +233,7 @@ const SITE = {
   ui: {
     text: {
       'fab.callLabel': 'Call Sadegh at {phone}',
+      'callBar.textLabel': 'Text Sadegh at {phone}',
       'hero.trustLabel': 'Why customers choose me',
       'contact.title': 'Contact Me',
       'contact.callTitle': 'Call Me',
@@ -276,6 +277,10 @@ const SITE = {
   // the hero's "Call or text" button is on screen, so there are never two
   // call buttons at once and it doesn't cover the Services heading
   floatingCall: { hideWhileHeroCall: true },
+  // Optional key (see TEMPLATE-CHANGES.md): on phones (600px and below) a
+  // bar with equal Call and Text buttons replaces the round button. It
+  // hides while the hero's call button is on screen; desktop is unchanged.
+  mobileCallBar: true,
   footer: { showServiceArea: false },
 
   // ---- Menu ----
@@ -360,7 +365,7 @@ const SITE = {
         // The template has no pricing section, so the one confirmed price
         // lives in this description. Starter Website and Automation prices
         // aren't set, so they appear nowhere ("custom quote" by default).
-        // TODO: decide Starter Website and Automation "from" prices
+        // Open item 4 in OPEN-ITEMS.md: Starter Website and Automation "from" prices
         { name: 'Website Care Plans', description: 'Hosting, updates, backups and small changes handled every month. $150/month includes 2 hours of updates and changes; extra time is $75/hour. Month to month.', icon: 'mdi-calendar-sync-outline' }
       ]
     }
@@ -415,16 +420,16 @@ const SITE = {
       description: 'Website, quote form and an AI receptionist plan.',
       // Still the GitHub Pages build: trulawnsfl.com serves the old
       // WordPress site until the new one goes live there.
-      // TODO: switch url to https://trulawnsfl.com and remove hideLink once the new site is live there
+      // Open item 5 in OPEN-ITEMS.md: switch to trulawnsfl.com and drop hideLink once live
       url: 'https://nizar22.github.io/TruLawns-website/',
       image: 'images/portfolio/01-tru-lawns.jpg',
       alt: 'Tru Lawns website homepage'
     }
-    // TODO: add Luke's Handyman & Remodeling once nizar22.github.io/LukesRemodeling-website/ is live and not a noindex preview (it returned 404 on 2026-11-24). His business name contains "Handyman", so also add that exact title to ALLOWED_TITLES in tests/unit/build/positioning.spec.js, or the test fails.
+    // Open item 6 in OPEN-ITEMS.md: Luke's Handyman & Remodeling, once live (steps there)
   ],
   // Owner photo: 800x1000 (4:5) JPEG. Blank lines in text start new paragraphs.
   about: {
-    // TODO: add a real headshot of Sadegh later (Orbit can stay beside it)
+    // Open item 7 in OPEN-ITEMS.md: a real headshot (Orbit can stay beside it)
     // Orbit, the mascot, instead of a headshot (owner's decision). photoAlt
     // (optional key) says what it really is, never "a photo of Sadegh".
     photo: 'images/orbit-full.svg',

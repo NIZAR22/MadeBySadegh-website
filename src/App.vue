@@ -50,6 +50,8 @@ const DESKTOP_MIN_WIDTH = 768
 // buttons, and on phones it would sit on top of the quote form's submit
 // button (same rule as the reference site)
 const NO_FLOATING_CALL = ['quote', 'contact']
+// mobileCallBar: the call bar replaces the floating button at this width and below
+const CALL_BAR_QUERY = '(max-width: 600px)'
 
 export default {
   name: 'App',
@@ -86,6 +88,10 @@ export default {
     fabOverText: false,
     // floatingCall.hideWhileHeroCall: the hero's own call button is on screen
     heroCallVisible: false,
+    // mobileCallBar: the screen is phone-sized (CALL_BAR_QUERY)
+    isPhone: false,
+    // mobileCallBar: a form field has focus (the on-screen keyboard is up)
+    fieldFocused: false,
     // Section currently on screen: underlines its menu entry and decides
     // whether the floating call button shows. Starts on the hero (Home).
     activeSection: 'top',
@@ -163,7 +169,30 @@ export default {
     // while the drawer, which has its own Call Now button, is open, and while
     // it would cover text (fabOverText)
     showFloatingCall () {
+      // On phones the call bar (mobileCallBar) takes its place
+      if (this.callBarOn && this.isPhone) return false
       return !this.menuOpen && !this.fabOverText && !this.heroCallVisible && !NO_FLOATING_CALL.includes(this.activeSection)
+    },
+    // Optional mobileCallBar: true replaces the round floating button on
+    // phones (600px and below) with a bar of two equal buttons, Call and
+    // Text, fixed to the bottom of the screen. Missing: the floating button
+    // everywhere, as before. Desktop is unchanged either way.
+    callBarOn () {
+      return this.site.mobileCallBar === true
+    },
+    callBarSmsHref () {
+      return this.callBarOn ? smsLink(this.site) : ''
+    },
+    // Screen-reader names; each starts with its visible word ("Call" /
+    // "Text"), so voice-control users can say what they see
+    callBarTextLabel () {
+      return uiText(this.site, 'callBar.textLabel', 'Text us at {phone}')
+    },
+    // Hidden while the hero's own call/text button is on screen (no two
+    // call buttons at once), while the menu is open (it has its own), and
+    // while someone is typing in a form field
+    showCallBar () {
+      return this.callBarOn && this.isPhone && !this.menuOpen && !this.heroCallVisible && !this.fieldFocused
     },
     // Optional "Preview" ribbon: preview builds with showPreviewBadge only
     showPreviewBadge () {
@@ -209,6 +238,20 @@ export default {
     // The floating call button steps aside while text is underneath it:
     // re-checked once per frame at most while scrolling or resizing
     window.addEventListener('scroll', this.scheduleFabCheck, { passive: true })
+
+    // mobileCallBar: follow the phone-width query, and step aside while a
+    // form field has focus
+    if (this.callBarOn && typeof window.matchMedia === 'function') {
+      this.phoneQuery = window.matchMedia(CALL_BAR_QUERY)
+      this.isPhone = this.phoneQuery.matches
+      this.onPhoneQuery = event => { this.isPhone = event.matches }
+      if (this.phoneQuery.addEventListener) this.phoneQuery.addEventListener('change', this.onPhoneQuery)
+      else if (this.phoneQuery.addListener) this.phoneQuery.addListener(this.onPhoneQuery)
+    }
+    if (this.callBarOn) {
+      document.addEventListener('focusin', this.onFocusChange)
+      document.addEventListener('focusout', this.onFocusChange)
+    }
     this.$nextTick(() => this.scheduleFabCheck())
 
     // Re-check whether the desktop menu fits whenever the window changes
@@ -238,6 +281,12 @@ export default {
     window.removeEventListener('load', this.scheduleFabCheck)
     if (this.fabFrame) cancelAnimationFrame(this.fabFrame)
     document.removeEventListener('keydown', this.onKeydown)
+    document.removeEventListener('focusin', this.onFocusChange)
+    document.removeEventListener('focusout', this.onFocusChange)
+    if (this.phoneQuery && this.onPhoneQuery) {
+      if (this.phoneQuery.removeEventListener) this.phoneQuery.removeEventListener('change', this.onPhoneQuery)
+      else if (this.phoneQuery.removeListener) this.phoneQuery.removeListener(this.onPhoneQuery)
+    }
     document.body.style.overflow = ''
   },
 
@@ -322,11 +371,23 @@ export default {
      * @returns {boolean}
      */
     heroCallOnScreen (viewportHeight) {
-      if (!(this.site.floatingCall && this.site.floatingCall.hideWhileHeroCall === true)) return false
+      const fabRule = this.site.floatingCall && this.site.floatingCall.hideWhileHeroCall === true
+      if (!fabRule && !this.callBarOn) return false
       const button = document.querySelector('.hero__cta--secondary') || document.querySelector('.hero__cta--primary')
       if (!button || typeof button.getBoundingClientRect !== 'function') return false
       const box = button.getBoundingClientRect()
       return box.bottom > 0 && box.top < viewportHeight
+    },
+
+    /**
+     * mobileCallBar: whether a text field, text area or select has focus,
+     * checked after focus settles (focusout fires before the next focusin)
+     */
+    onFocusChange () {
+      setTimeout(() => {
+        const el = document.activeElement
+        this.fieldFocused = !!(el && el.matches && el.matches('input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), textarea, select'))
+      })
     },
 
     async onResize () {
@@ -759,6 +820,56 @@ export default {
 }
 
 /*
+  mobileCallBar: Call and Text in a bar fixed to the bottom of the screen on
+  phones (600px and below; App.vue only renders it when the key is set).
+  Paper background with a primary-colour top rule; two equal buttons at
+  least 48px tall (base .btn), with room for the iPhone home bar
+  (safe-area inset). 68px = 48px buttons + 2 x 8px padding + 3px rule,
+  rounded up; the page padding below uses the same figure.
+*/
+.call-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background-color: var(--color-surface);
+  border-top: 3px solid var(--color-primary);
+}
+
+.call-bar__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* Never on wider screens, whatever its v-show says */
+@media (min-width: 601px) {
+  .call-bar {
+    display: none !important;
+  }
+}
+
+/* The page ends above the bar: bottom padding equal to the bar's height
+   (plus the home-bar inset), so the last lines are never under it */
+@media (max-width: 600px) {
+  .has-call-bar {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The footer's own extra bottom space was room for the round button,
+     which the bar replaces here */
+  .has-call-bar .footer {
+    padding-bottom: 24px;
+  }
+}
+
+/*
   "Preview" ribbon: a small pill in the bottom-left corner, away from the
   floating call button. Theme primary/onPrimary colours, a pair
   check-site.ps1 already holds to WCAG AA. pointer-events: none means it can
@@ -788,7 +899,7 @@ export default {
     v-app is required by Vuetify (theme and form components). The page itself
     is plain HTML so it stays light and keyboard-friendly.
   -->
-  <v-app :class="themeClasses">
+  <v-app :class="[themeClasses, { 'has-call-bar': callBarOn }]">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header :class="['site-header', `site-header--${navMode}`]">
@@ -916,6 +1027,21 @@ export default {
     >
       <span class="mdi mdi-phone" aria-hidden="true"></span>
     </a>
+
+    <!-- Optional (mobileCallBar): on phones, Call and Text as two equal
+         buttons in a bar fixed to the bottom of the screen, instead of the
+         round button. The page gets matching bottom padding (has-call-bar),
+         so the bar never hides the end of the page. -->
+    <nav v-if="callBarOn" v-show="showCallBar" class="call-bar" aria-label="Call or text">
+      <a class="btn btn--accent call-bar__btn" :href="site.phoneHref" :aria-label="callLabel">
+        <span class="mdi mdi-phone" aria-hidden="true"></span>
+        Call
+      </a>
+      <a v-if="callBarSmsHref" class="btn btn--accent call-bar__btn" :href="callBarSmsHref" :aria-label="callBarTextLabel">
+        <span class="mdi mdi-message-text-outline" aria-hidden="true"></span>
+        Text
+      </a>
+    </nav>
 
     <!-- Off unless site-config.js asks for it (showPreviewBadge) on a preview build -->
     <div v-if="showPreviewBadge" class="preview-badge">Preview</div>

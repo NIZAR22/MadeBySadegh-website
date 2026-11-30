@@ -683,3 +683,54 @@ describe('QuoteForm: field order with preselectContact', () => {
     expect(method).toBeLessThan(phone)
   })
 })
+
+describe('App: mobileCallBar', () => {
+  // Pretend the screen is phone-sized (or not) for the 600px query
+  const withPhone = matches => {
+    window.matchMedia = () => ({ matches, addEventListener () {}, removeEventListener () {} })
+  }
+  afterEach(() => { delete window.matchMedia })
+
+  it('without the key: no bar, the round floating button as before', () => {
+    withPhone(true)
+    const wrapper = mountApp(makeSite())
+    expect(wrapper.find('.call-bar').exists()).toBe(false)
+    expect(wrapper.find('.fab-call').exists()).toBe(true)
+    expect(wrapper.vm.showFloatingCall).toBe(true)
+    expect(wrapper.classes()).not.toContain('has-call-bar')
+  })
+
+  it('on a phone: equal Call (tel:) and Text (sms:) buttons, named for screen readers; no round button', () => {
+    withPhone(true)
+    const wrapper = mountApp(makeSite({ mobileCallBar: true, ui: { text: { 'callBar.textLabel': 'Text Alex at {phone}' } } }))
+    const links = wrapper.findAll('.call-bar a')
+    expect(links.length).toBe(2)
+    expect(links.at(0).attributes('href')).toBe('tel:+15550100100')
+    expect(links.at(0).text()).toBe('Call')
+    expect(links.at(1).attributes('href')).toMatch(/^sms:/)
+    expect(links.at(1).text()).toBe('Text')
+    expect(links.at(1).attributes('aria-label')).toBe('Text Alex at (555) 010-0100')
+    expect(links.at(0).classes()).toEqual(links.at(1).classes())
+    expect(wrapper.vm.showCallBar).toBe(true)
+    expect(wrapper.vm.showFloatingCall).toBe(false)
+    expect(wrapper.classes()).toContain('has-call-bar')
+  })
+
+  it('hidden while the hero call button is on screen, the menu is open, or a field has focus', async () => {
+    withPhone(true)
+    const wrapper = mountApp(makeSite({ mobileCallBar: true }))
+    wrapper.setData({ heroCallVisible: true })
+    expect(wrapper.vm.showCallBar).toBe(false)
+    wrapper.setData({ heroCallVisible: false, fieldFocused: true })
+    expect(wrapper.vm.showCallBar).toBe(false)
+    wrapper.setData({ fieldFocused: false, menuOpen: true })
+    expect(wrapper.vm.showCallBar).toBe(false)
+  })
+
+  it('on desktop: no bar showing, the round floating button unchanged', () => {
+    withPhone(false)
+    const wrapper = mountApp(makeSite({ mobileCallBar: true }))
+    expect(wrapper.vm.showCallBar).toBe(false)
+    expect(wrapper.vm.showFloatingCall).toBe(true)
+  })
+})
