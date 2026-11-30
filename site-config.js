@@ -8,8 +8,7 @@
  * client's site.
  *
  * This copy is Made By Sadegh's own site (madebysadegh.work): websites,
- * automation, AI and care plans for small businesses, nothing else. The
- * gallery doubles as the portfolio of live client sites.
+ * automation, AI and care plans for small businesses, nothing else.
  *
  * Rules for this file:
  * - Every value still waiting for real client data carries a to-do marker
@@ -259,11 +258,10 @@ const SITE = {
   },
 
   // ---- Page order ----
-  // Optional key (see TEMPLATE-CHANGES.md): the work right after the
-  // services, so proof comes before the longer sections. 'why' gives the
-  // "why choose" point its own section here.
+  // Optional key (see TEMPLATE-CHANGES.md). 'why' gives the "why choose"
+  // point its own section here. No portfolio for now (PRODUCT.md).
   layout: {
-    sectionOrder: ['services', 'gallery', 'why', 'about', 'serviceArea', 'quoteForm', 'contact']
+    sectionOrder: ['services', 'why', 'about', 'serviceArea', 'quoteForm', 'contact']
   },
 
   // Optional keys (see TEMPLATE-CHANGES.md): a home-based remote business
@@ -291,8 +289,6 @@ const SITE = {
   nav: {
     home: { label: 'Home', icon: 'mdi-home' },
     services: { label: 'Services', icon: 'mdi-laptop' },
-    // The gallery section is used as the portfolio
-    projects: { label: 'Portfolio', icon: 'mdi-briefcase-outline' },
     about: { label: 'About', icon: 'mdi-account' },
     reviews: { label: 'Reviews', icon: 'mdi-star' },
     // The quote form is used as "Start a project"
@@ -303,9 +299,8 @@ const SITE = {
   // ---- Modules: turn sections on/off per client ----
   modules: {
     services: true,
-    // Used as the portfolio: projects with url + image render as linked
-    // screenshot cards (see TEMPLATE-CHANGES.md).
-    gallery: true,
+    // Off: no portfolio for now (PRODUCT.md)
+    gallery: false,
     about: true, // "Meet the owner" section.
     // Off until there are real testimonials (ask Tru Lawns and Southern and Sons).
     reviews: false,
@@ -362,11 +357,9 @@ const SITE = {
         { name: 'Websites That Work', description: 'Fast, mobile-friendly sites with a lead form that sends every inquiry straight to your inbox.', icon: 'mdi-monitor-cellphone' },
         { name: 'Business Automation', description: 'Forms, follow-ups, invoicing and scheduling that run on their own.', icon: 'mdi-cog-sync-outline' },
         { name: 'AI Receptionist & Assistants', description: 'An AI assistant that answers your calls and questions 24/7, takes messages, and texts you when something needs you.', icon: 'mdi-robot-outline' },
-        // The template has no pricing section, so the one confirmed price
-        // lives in this description. Starter Website and Automation prices
-        // aren't set, so they appear nowhere ("custom quote" by default).
-        // Open item 4 in OPEN-ITEMS.md: Starter Website and Automation "from" prices
-        { name: 'Website Care Plans', description: 'Hosting, updates, backups and small changes handled every month. $150/month includes 2 hours of updates and changes; extra time is $75/hour. Month to month.', icon: 'mdi-calendar-sync-outline' }
+        // No prices anywhere on the site: every project is quoted
+        // individually (PRODUCT.md)
+        { name: 'Website Care Plans', description: 'Hosting, updates, backups and small changes, handled every month.', icon: 'mdi-calendar-sync-outline' }
       ]
     }
   ],
@@ -383,53 +376,9 @@ const SITE = {
     { icon: 'mdi-factory', title: 'Built to Factory Standards', description: 'I spent years building software that tracks machines and production data, where systems have to run every day. Your website gets the same care.' },
     { icon: 'mdi-map-marker-outline', title: 'Local and Reachable', description: 'I\'m in Palm Bay. Call or text me directly.' }
   ],
-  // Section wording for the gallery (optional keys, see TEMPLATE-CHANGES.md)
-  gallery: {
-    title: 'Portfolio',
-    lead: 'Sites I\'ve built and look after.',
-    // Optional key: every project is a Website, so the label said nothing
-    hideSingleCategory: true
-  },
-  // Before/after photos: 1200x900 (4:3) JPEGs in public/images/projects/.
-  // category drives the filter buttons; alt describes the job, and the slider
-  // adds "Before:" / "After:" in front of it.
-  // Portfolio screenshots are 1600x900 desktop captures of each homepage.
-  galleryImageSize: { width: 1600, height: 900 },
-  // Portfolio: one entry per live site. url + image make each one a linked
-  // screenshot card. Descriptions say only what was built: no results,
-  // numbers or invented outcomes.
-  projects: [
-    // The real client first: the strongest proof for a repair-shop owner
-    {
-      title: 'Southern and Sons Small Engine Repair',
-      category: 'Website',
-      description: 'Small engine repair shop website, kept up to date on a monthly care plan.',
-      url: 'https://southernandsons.com',
-      image: 'images/portfolio/02-southern-and-sons.jpg',
-      alt: 'Southern and Sons Small Engine Repair homepage'
-    },
-    {
-      // A signed client (owner, 2026-11-29); the site is still being built,
-      // so the visible tag (optional key) says so
-      title: 'Tru Lawns: website and Google Business Profile',
-      label: 'In progress',
-      // Optional key: no link (screenshot or "Visit site") until the new
-      // site is live; the preview build isn't something to send people to
-      hideLink: true,
-      category: 'Website',
-      description: 'Website, quote form and an AI receptionist plan.',
-      // Still the GitHub Pages build: trulawnsfl.com serves the old
-      // WordPress site until the new one goes live there.
-      // Open item 5 in OPEN-ITEMS.md: switch to trulawnsfl.com and drop hideLink once live
-      url: 'https://nizar22.github.io/TruLawns-website/',
-      image: 'images/portfolio/01-tru-lawns.jpg',
-      alt: 'Tru Lawns website homepage'
-    }
-    // Open item 6 in OPEN-ITEMS.md: Luke's Handyman & Remodeling, once live (steps there)
-  ],
   // Owner photo: 800x1000 (4:5) JPEG. Blank lines in text start new paragraphs.
   about: {
-    // Open item 7 in OPEN-ITEMS.md: a real headshot (Orbit can stay beside it)
+    // Open item 4 in OPEN-ITEMS.md: a real headshot (Orbit can stay beside it)
     // Orbit, the mascot, instead of a headshot (owner's decision). photoAlt
     // (optional key) says what it really is, never "a photo of Sadegh".
     photo: 'images/orbit-full.svg',
@@ -474,9 +423,9 @@ const SITE = {
     // Wording overrides (optional keys, see TEMPLATE-CHANGES.md)
     title: 'Start a Project',
     submitLabel: 'Send My Project Details',
-    // The size field is used as the budget; the form adds " (optional)".
-    // EmailJS still receives it as {{project_size}}: label it "Budget" in
-    // the EmailJS template.
+    // The size field would be the budget; it's hidden (projectSizes is
+    // empty) because the site shows no prices or dollar amounts. Label it
+    // "Budget" in the EmailJS template if it ever comes back.
     sizeLabel: 'Budget',
     // No street address field (optional key, see TEMPLATE-CHANGES.md): web
     // and automation work doesn't need the customer's street. City is enough.
@@ -498,7 +447,7 @@ const SITE = {
     // Orbit's avatar beside the section title (decorative)
     headingImage: 'images/orbit-avatar.svg',
     comingSoonText: 'Online requests are coming soon — call, text or email me at madebysadegh@gmail.com.',
-    projectSizes: ['Under $1,000', '$1,000–$3,000', '$3,000+', 'Not sure yet'], // Empty hides the field.
+    projectSizes: [], // Empty hides the field: no dollar amounts on the site
     timelines: ['ASAP', 'Within a month', '1-3 months', 'Just planning'], // Empty hides the field.
     successMessage: 'Thanks! I\'ll get back to you within 1 business day. Need it sooner? Call or text (407) 873-8425.',
     // Photo attachments:

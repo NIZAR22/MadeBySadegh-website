@@ -2,7 +2,9 @@
  * Site positioning guard for madebysadegh.work: the site offers websites,
  * automation, AI and care plans only, to small businesses in Brevard County
  * only. No handyman or home-services wording, and no claim of working
- * anywhere outside Brevard, may reach the built site.
+ * anywhere outside Brevard, may reach the built site. And no prices: every
+ * project is quoted individually (PRODUCT.md), so no dollar amount may
+ * reach the built site either.
  *
  * Unlike every other test, this one reads the REAL site-config.js on
  * purpose (other tests use tests/unit/fixtures/site.js). It checks:
@@ -21,7 +23,6 @@ import { pageHead, structuredDataScript, llmsTxt, robotsTxt } from '../../../bui
 import HeroSection from '@/components/HeroSection.vue'
 import ServicesSection from '@/components/ServicesSection.vue'
 import WhyChooseSection from '@/components/WhyChooseSection.vue'
-import GallerySection from '@/components/GallerySection.vue'
 import AboutSection from '@/components/AboutSection.vue'
 import ServiceAreaSection from '@/components/ServiceAreaSection.vue'
 import QuoteForm from '@/components/QuoteForm.vue'
@@ -47,6 +48,9 @@ const FORBIDDEN = [
   /\bwe come to you\b/i
 ]
 
+// No prices on the site: any dollar amount ("$150", "$ 75", "$1,000")
+const PRICE = /\$\s?\d/
+
 /**
  * @param {string} text
  * @returns {RegExp[]} the forbidden patterns found in the text
@@ -54,12 +58,6 @@ const FORBIDDEN = [
 function forbiddenIn (text) {
   return FORBIDDEN.filter(pattern => pattern.test(text))
 }
-
-// Exact client business names allowed to contain a forbidden word, e.g. a
-// portfolio entry for "Luke's Handyman & Remodeling" (add his exact title
-// here when his site goes into the portfolio). Removed from the text
-// before checking, so the wording is still caught anywhere else.
-const ALLOWED_TITLES = []
 
 /**
  * Every string in a config value, with the path to it
@@ -77,14 +75,6 @@ function strings (value, at = 'SITE') {
 }
 
 /**
- * @param {string} text
- * @returns {string} text without the allowed business names
- */
-function withoutAllowed (text) {
-  return ALLOWED_TITLES.reduce((rest, title) => rest.split(title).join(''), text)
-}
-
-/**
  * public/index.html rendered the way the build renders it
  * @param {object} site
  * @returns {string}
@@ -92,6 +82,42 @@ function withoutAllowed (text) {
 function renderIndex (site) {
   const source = fs.readFileSync(path.resolve(__dirname, '../../../public/index.html'), 'utf8')
   return template(source)({ BASE_URL: './', htmlWebpackPlugin: { options: { page: pageHead(site) } } })
+}
+
+/**
+ * Everything build/site-build.js generates, with launch forced on so the
+ * JSON-LD and llms.txt are built as they are at launch
+ * @returns {Object<string, string>} output name to text
+ */
+function generated () {
+  const launched = { ...SITE, launchReady: true }
+  return {
+    'index.html': renderIndex(launched),
+    'JSON-LD': structuredDataScript(launched),
+    'llms.txt': llmsTxt(launched),
+    'robots.txt': robotsTxt(launched)
+  }
+}
+
+/**
+ * The page sections rendered with the real config
+ * @returns {Object<string, string>} section name to its visible text
+ */
+function renderedSections () {
+  const localVue = createLocalVue()
+  const sections = { HeroSection, ServicesSection, WhyChooseSection, AboutSection, ServiceAreaSection, QuoteForm, ContactSection, SiteFooter }
+  const texts = {}
+  Object.keys(sections).forEach(name => {
+    const wrapper = mount(sections[name], {
+      localVue,
+      vuetify: new Vuetify(),
+      propsData: { site: SITE },
+      stubs: { VueRecaptcha: true, PhotoPicker: true }
+    })
+    texts[name] = wrapper.html()
+    wrapper.destroy()
+  })
+  return texts
 }
 
 describe('positioning: tech-only, Brevard County only', () => {
@@ -118,42 +144,56 @@ describe('positioning: tech-only, Brevard County only', () => {
 
   it('no string value in site-config.js contains it', () => {
     const hits = strings(SITE)
-      .filter(({ text }) => forbiddenIn(withoutAllowed(text)).length)
+      .filter(({ text }) => forbiddenIn(text).length)
       .map(({ at, text }) => `${at}: ${text}`)
     expect(hits).toEqual([])
   })
 
   it('nothing generated at build time contains it (head, noscript, JSON-LD, llms.txt)', () => {
-    // Launch forced on so the JSON-LD and llms.txt are built as they will be at launch
-    const launched = { ...SITE, launchReady: true }
-    const outputs = {
-      'index.html': renderIndex(launched),
-      'JSON-LD': structuredDataScript(launched),
-      'llms.txt': llmsTxt(launched),
-      'robots.txt': robotsTxt(launched)
-    }
+    const outputs = generated()
     const hits = Object.keys(outputs)
-      .map(name => ({ name, found: forbiddenIn(withoutAllowed(outputs[name])) }))
+      .map(name => ({ name, found: forbiddenIn(outputs[name]) }))
       .filter(({ found }) => found.length)
       .map(({ name, found }) => `${name}: ${found.join(', ')}`)
     expect(hits).toEqual([])
   })
 
   it('no rendered section contains it (fixed wording inside the components)', () => {
-    const localVue = createLocalVue()
-    const sections = { HeroSection, ServicesSection, WhyChooseSection, GallerySection, AboutSection, ServiceAreaSection, QuoteForm, ContactSection, SiteFooter }
-    const hits = Object.keys(sections)
-      .map(name => {
-        const wrapper = mount(sections[name], {
-          localVue,
-          vuetify: new Vuetify(),
-          propsData: { site: SITE },
-          stubs: { VueRecaptcha: true, PhotoPicker: true }
-        })
-        return { name, found: forbiddenIn(withoutAllowed(wrapper.text())) }
-      })
+    const texts = renderedSections()
+    const hits = Object.keys(texts)
+      .map(name => ({ name, found: forbiddenIn(texts[name]) }))
       .filter(({ found }) => found.length)
       .map(({ name, found }) => `${name}: ${found.join(', ')}`)
+    expect(hits).toEqual([])
+  })
+})
+
+describe('positioning: no prices', () => {
+  it('the pattern catches dollar amounts and leaves terms alone', () => {
+    ;['$150/month', 'extra time is $75/hour', '$ 99', 'Under $1,000'].forEach(text => {
+      expect(PRICE.test(text)).toBe(true)
+    })
+    ;['Month-to-month care plans', 'Every project quoted up front', 'Every project is quoted up front, no surprises.'].forEach(text => {
+      expect(PRICE.test(text)).toBe(false)
+    })
+  })
+
+  it('no string value in site-config.js contains a dollar amount', () => {
+    const hits = strings(SITE)
+      .filter(({ text }) => PRICE.test(text))
+      .map(({ at, text }) => `${at}: ${text}`)
+    expect(hits).toEqual([])
+  })
+
+  it('nothing generated at build time contains a dollar amount (head, noscript, JSON-LD, llms.txt)', () => {
+    const outputs = generated()
+    const hits = Object.keys(outputs).filter(name => PRICE.test(outputs[name]))
+    expect(hits).toEqual([])
+  })
+
+  it('no rendered section contains a dollar amount (text, alt text, labels)', () => {
+    const texts = renderedSections()
+    const hits = Object.keys(texts).filter(name => PRICE.test(texts[name]))
     expect(hits).toEqual([])
   })
 })

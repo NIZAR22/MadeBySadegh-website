@@ -28,7 +28,8 @@ Three things, all confirmed by the owner:
 
 ## Operating Context
 
-- Single-page site: hero, services, portfolio, why choose, about, service area, project form, contact, footer.
+- Single-page site: hero, services, why choose, about, service area, project form, contact, footer.
+- **No portfolio section for now.** The gallery module is off and there are no `projects` entries in `site-config.js`.
 - Built from the private template `NIZAR22/nizar-starter-site` (Vue 2.7, Vuetify 2.6). All business content lives in `site-config.js`.
 - Hosted on GitHub Pages at https://madebysadegh.work.
 - Quote requests go out through EmailJS, protected by reCAPTCHA v2. The owner gets a notification and the customer gets an auto-reply.
@@ -41,6 +42,7 @@ Three things, all confirmed by the owner:
 - **Tech services only.** No handyman or home-services wording (same test). That includes leftovers such as "We come to you", "Get Directions" or job-site wording like "rough sizes".
 - **Calling and texting are equal to the form.** On a phone, a call-or-text button is on the first screen next to "Start a project", and the phone menu offers both Call and Text.
 - **Never claim to be licensed, insured or a contractor.**
+- **Never show prices on the site.** Every project is quoted individually. No dollar amounts, rates or price ranges in visible text, alt text, meta tags, JSON-LD or llms.txt. "Month-to-month care plans" and "Every project is quoted up front" are terms, not prices, and stay. `tests/unit/build/positioning.spec.js` fails on any dollar amount.
 - **Privacy:** the owner's home street never appears. The project form doesn't ask for the customer's street address.
 - **Template components are shared with client sites.**
   - Layout, component or styling changes need the owner's approval first.
@@ -48,7 +50,6 @@ Three things, all confirmed by the owner:
   - Every new key is tested both ways and listed in `TEMPLATE-CHANGES.md`.
 - **Launch:** the site is a noindex preview until the owner says "launch" (`launchReady` in `site-config.js`).
 - **Undecided:**
-  - "From" prices for the Starter Website and Automation services
   - Social links
   - Whether to add a live demo section
 
@@ -64,11 +65,7 @@ Three things, all confirmed by the owner:
 
 ## Evidence on Hand
 
-- **Portfolio** (`public/images/portfolio/`):
-  - Southern and Sons Small Engine Repair (southernandsons.com): a real client site, kept up on a care plan.
-  - A Palm Bay lawn-care site, labelled as a concept site, not a client project.
-  - Luke's Handyman & Remodeling is pending until his site is live.
-- **One confirmed price:** Website Care Plan, $150/month including 2 hours of updates and changes; extra time $75/hour; month to month.
+- **Clients:** Southern and Sons Small Engine Repair (a real client site on a care plan) and Tru Lawns (signed, in progress). They are not shown on the site while there is no portfolio section.
 - **Not yet available:** testimonials, reviews, ratings, client results, stats and years-of-experience figures. Never invent any of these. The reviews section stays off until real ones arrive.
 
 ## Product Principles
