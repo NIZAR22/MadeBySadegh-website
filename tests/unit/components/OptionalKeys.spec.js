@@ -163,58 +163,40 @@ describe('HeroSection: primaryCta, secondaryCta, overlay and pattern', () => {
   })
 })
 
-describe('QuoteForm: title, submitLabel, sizeLabel and comingSoonText', () => {
-  const RecaptchaStub = { name: 'VueRecaptcha', render: h => h('div'), methods: { reset () {} } }
+describe('QuoteForm: title, submitLabel and sizeLabel', () => {
   const mountForm = site => mount(QuoteForm, {
     localVue,
     vuetify: new Vuetify(),
-    propsData: { site },
-    stubs: { VueRecaptcha: RecaptchaStub, PhotoPicker: true }
+    propsData: { site }
   })
-  // Marker built from pieces so this file doesn't trip the leftover check
-  const unfinished = ['TO', 'DO key'].join('')
-  const previewSite = quoteForm => makeSite({ launchReady: false, quoteForm: { emailjsServiceId: unfinished, ...quoteForm } })
   // The size field is the only select whose label isn't one of the fixed ones
   const sizeLabel = wrapper => wrapper.findAll('label').wrappers.map(l => l.text()).find(t => /^(Project size|Budget)\b/.test(t))
-  const noticeText = wrapper => wrapper.find('.notice--info .notice__text').text().replace(/\s+/g, ' ')
 
   it('without the keys: the original quote wording', () => {
     const wrapper = mountForm(makeSite())
     expect(wrapper.find('#quote-title').text()).toBe('Get a Free Quote')
     expect(wrapper.find('button[type="submit"]').text()).toBe('Request My Free Quote')
     expect(sizeLabel(wrapper)).toBe('Project size (optional)')
-    expect(noticeText(mountForm(previewSite()))).toBe(
-      "Online quotes are coming soon — call or text (555) 010-0100 and we'll get right back to you."
-    )
   })
 
   it('uses the configured wording when set', () => {
     const keys = {
       title: 'Start a Project',
       submitLabel: 'Send My Project Details',
-      sizeLabel: 'Budget',
-      comingSoonText: 'Online requests are coming soon — call, text or email me at me@example.com.'
+      sizeLabel: 'Budget'
     }
     const wrapper = mountForm(makeSite({ quoteForm: keys }))
     expect(wrapper.find('#quote-title').text()).toBe('Start a Project')
     expect(wrapper.find('button[type="submit"]').text()).toBe('Send My Project Details')
     expect(sizeLabel(wrapper)).toBe('Budget (optional)')
-
-    const preview = mountForm(previewSite(keys))
-    expect(noticeText(preview)).toBe('Online requests are coming soon — call, text or email me at me@example.com.')
-    // The notice's Call / Text buttons stay, and the disabled button keeps its label
-    expect(preview.find('.notice--info a[href^="tel:"]').exists()).toBe(true)
-    expect(preview.find('button[type="submit"]').text()).toBe('Online quotes coming soon')
   })
 })
 
 describe('QuoteForm: showAddress', () => {
-  const RecaptchaStub = { name: 'VueRecaptcha', render: h => h('div'), methods: { reset () {} } }
   const mountForm = site => mount(QuoteForm, {
     localVue,
     vuetify: new Vuetify(),
-    propsData: { site },
-    stubs: { VueRecaptcha: RecaptchaStub, PhotoPicker: true }
+    propsData: { site }
   })
   const labels = wrapper => wrapper.findAll('label').wrappers.map(l => l.text())
   // The wrapper around the City select

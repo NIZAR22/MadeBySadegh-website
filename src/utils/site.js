@@ -5,9 +5,9 @@
  * importing it) so components and tests can pass any config: the real one,
  * or a fixture that turns modules and licensing flags on and off.
  */
-import { isFilled, isUsableUrl, splitCity, isLaunchReady, emailjsKeysFilled } from './config-values'
+import { isFilled, isUsableUrl, splitCity, isLaunchReady } from './config-values'
 
-export { isFilled, isUsableUrl, splitCity, isLaunchReady, emailjsKeysFilled }
+export { isFilled, isUsableUrl, splitCity, isLaunchReady }
 
 /**
  * Whether to show the small "Preview" ribbon: only on a preview build
@@ -384,15 +384,14 @@ export function smsLink (site, body) {
 
 /**
  * How the quote form handles photos, after checking the setting can work:
- * 'sms' needs a text number and 'emailjs' needs the form switched on.
- * Anything else falls back to 'off' rather than showing a broken control.
+ * 'sms' needs a text number. Anything else falls back to 'off' rather than
+ * showing a broken control. The form never uploads files.
  * @param {object} site
- * @returns {'off'|'sms'|'emailjs'}
+ * @returns {'off'|'sms'}
  */
 export function photoMode (site) {
   const mode = site.quoteForm && site.quoteForm.photoMode
   if (mode === 'sms' && site.smsHref) return 'sms'
-  if (mode === 'emailjs') return 'emailjs'
   return 'off'
 }
 

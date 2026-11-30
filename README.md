@@ -2,7 +2,7 @@
 
 A reusable one-page website for local service businesses (handymen, cleaners, landscapers, painters and similar). Each client site is a copy of this template with its own `site-config.js` and images. Nothing client-specific lives anywhere else.
 
-Built with **Vue 2.7 + Vuetify 2.6 + Vue CLI 5**, deployed to **GitHub Pages** by GitHub Actions. The quote form sends email through **EmailJS** with **reCAPTCHA v2**, so there's no server to run.
+Built with **Vue 2.7 + Vuetify 2.6 + Vue CLI 5**, deployed to **GitHub Pages** by GitHub Actions. The quote form posts to the **mbs-forms** Cloudflare Worker (private repo `NIZAR22/mbs-forms`), which checks for spam with **Turnstile** and sends the emails, so the site itself needs no server and holds no secrets.
 
 - New client? Follow **[NEW-CLIENT.md](NEW-CLIENT.md)**.
 - Setting up the quote form, analytics or Pages? See **[SETUP.md](SETUP.md)**.
@@ -32,7 +32,7 @@ site-config.js  ──►  vue.config.js + build/site-build.js  ──►  <head
 | `TODO` / `PLACEHOLDER` markers, placeholder images | warnings: the deploy still runs | failures: the deploy stops |
 | Restricted words, blocklist, CNAME mismatch, contrast | failures | failures |
 | Search engines | `<meta name="robots" content="noindex, nofollow">`; robots.txt is `Disallow: /`; no JSON-LD, sitemap.xml or llms.txt | indexable, with JSON-LD, sitemap.xml and llms.txt |
-| Quote form with unfinished EmailJS keys | fields stay visible; a notice at the top says "Online quotes are coming soon — call or text [phone] and we'll get right back to you." with Call/Text buttons, and the submit button is disabled ("Online quotes coming soon"). EmailJS is never called | the build stops (keys must be real) |
+| Quote form | live: it doesn't depend on any key in the site | `npm run check` fails if `formsEndpoint`, `formsClientId` or `turnstileSiteKey` is empty |
 | "Preview" ribbon | only if `showPreviewBadge: true` (default `false`, so the preview looks finished) | never |
 
 Only an explicit `true` launches. A missing value or a typo stays a preview, which is the safe side: at worst a finished site stays out of Google until you flip the switch.
@@ -56,10 +56,10 @@ src/
     AboutSection.vue      owner photo, text, value badges
     ReviewsSection.vue    rating summary per source, review cards, review links
     FacebookFeed.vue      lazy-loaded Facebook Page Plugin with fallback card
-    QuoteForm.vue         EmailJS form + PhotoPicker.vue (photo attachments)
+    QuoteForm.vue         quote form, posts JSON to the mbs-forms Worker (Turnstile spam check)
     ContactSection.vue    Call Us / Email Us / Based in <city> cards (small map), Connect With Us
     SiteFooter.vue        business + trust line, Quick Contact, Service Area + Follow Us
-  utils/                  site.js (derived values), photos.js (resize/compress), format.js
+  utils/                  site.js (derived values), quotePayload.js (the form's request body), format.js
   styles/theme.css        fallback theme variables, buttons, layout helpers, focus styles
 scripts/
   check-site.ps1          leftover-content check (run before every push)
@@ -83,7 +83,7 @@ Switch sections on and off in `SITE.modules`. The menu and the page follow autom
 | `about` | Owner photo, text, badges | `about` |
 | `reviews` | Rating summaries and review cards | at least one entry in `reviews` |
 | `facebookFeed` | Facebook Page Plugin, loaded only when scrolled near | `facebookUrl` |
-| `quoteForm` | Quote form | EmailJS + reCAPTCHA keys (SETUP.md) |
+| `quoteForm` | Quote form | `formsEndpoint`, `formsClientId`, `turnstileSiteKey` (SETUP.md) |
 | `contact` | Call Us, Email Us and Based in `baseCity` cards, hours, "Connect With Us" | `facebookUrl` for the Facebook button (empty hides it) |
 
 ## Layout (matches the reference site)
@@ -109,7 +109,6 @@ Quote-form photos are set by `quoteForm.photoMode`:
 
 - `'off'`: no photo option.
 - `'sms'`: a "Text photos of your project" button that opens the visitor's messaging app with a pre-filled note. It's free.
-- `'emailjs'`: photos are resized to `photoMaxEdge` px at `photoQuality` JPEG in the browser (which also strips GPS/EXIF) and sent as attachments. This needs **EmailJS Professional or higher** (see SETUP.md).
 
 ## Run it locally
 
@@ -117,7 +116,7 @@ Needs Node.js 22.
 
 ```bash
 npm ci            # install exactly what package-lock.json lists
-npm run serve     # http://localhost:8080 (uses Google's reCAPTCHA test key)
+npm run serve     # http://localhost:8080 (uses Cloudflare's Turnstile test key)
 npm run lint
 npm run test:unit
 npm run check     # leftover-content check (Windows PowerShell); in the template: npm run check:template

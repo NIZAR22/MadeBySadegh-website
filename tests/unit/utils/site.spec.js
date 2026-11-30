@@ -10,8 +10,7 @@ import {
   paragraphs,
   asset,
   isFilled,
-  previewBadgeOn,
-  emailjsKeysFilled
+  previewBadgeOn
 } from '@/utils/site'
 import { makeSite } from '../fixtures/site'
 
@@ -86,12 +85,13 @@ describe('smsLink', () => {
 describe('photoMode', () => {
   it('passes through valid modes', () => {
     expect(photoMode(makeSite({ quoteForm: { photoMode: 'sms' } }))).toBe('sms')
-    expect(photoMode(makeSite({ quoteForm: { photoMode: 'emailjs' } }))).toBe('emailjs')
   })
 
   it("falls back to 'off' when sms has no number, or the value is unknown", () => {
     expect(photoMode(makeSite({ smsHref: null, quoteForm: { photoMode: 'sms' } }))).toBe('off')
     expect(photoMode(makeSite({ quoteForm: { photoMode: 'fax' } }))).toBe('off')
+    // Attaching photos to the request is gone: the form never uploads files
+    expect(photoMode(makeSite({ quoteForm: { photoMode: 'attach' } }))).toBe('off')
   })
 })
 
@@ -121,11 +121,5 @@ describe('preview mode helpers', () => {
     expect(previewBadgeOn(makeSite({ launchReady: false, showPreviewBadge: true }))).toBe(true)
     expect(previewBadgeOn(makeSite({ launchReady: false, showPreviewBadge: false }))).toBe(false)
     expect(previewBadgeOn(makeSite({ launchReady: true, showPreviewBadge: true }))).toBe(false)
-  })
-
-  it('treats EmailJS keys as ready only when all three are real', () => {
-    expect(emailjsKeysFilled(makeSite())).toBe(true)
-    expect(emailjsKeysFilled(makeSite({ quoteForm: { emailjsTemplateId: '' } }))).toBe(false)
-    expect(emailjsKeysFilled(makeSite({ quoteForm: { emailjsPublicKey: ['TO', 'DO key'].join('') } }))).toBe(false)
   })
 })

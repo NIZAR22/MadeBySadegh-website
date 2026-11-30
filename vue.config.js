@@ -1,7 +1,7 @@
 const path = require('path')
 const { defineConfig } = require('@vue/cli-service')
 const SITE = require('./site-config')
-const { pageHead, searchEngineFiles, assertFormKeys, validateTheme, isLaunchReady } = require('./build/site-build')
+const { pageHead, searchEngineFiles, validateTheme, isLaunchReady } = require('./build/site-build')
 
 /**
  * Vue CLI configuration for sites built from the nizar-starter-site template.
@@ -12,11 +12,7 @@ const { pageHead, searchEngineFiles, assertFormKeys, validateTheme, isLaunchRead
 // Fail early on a mistyped theme colour or font, whatever the build mode
 validateTheme(SITE.theme)
 
-// A launched site with unfinished quote-form keys would publish a form that
-// can't send, so stop the build. Preview builds (launchReady false) and the
-// template repo are let through; see assertFormKeys in build/site-build.js.
 if (process.env.NODE_ENV === 'production') {
-  assertFormKeys(SITE)
   // Say which mode this build is in, so a preview is never mistaken for a launch
   /* eslint-disable-next-line no-console */
   console.log(isLaunchReady(SITE)

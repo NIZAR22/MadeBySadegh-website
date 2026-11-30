@@ -41,7 +41,7 @@ function config (o = {}) {
     copy: ['Repairs done right.'],
     siteUrl: 'https://example.github.io/Example-website/',
     accent: '#C8873A',
-    publicKey: 'pk_real',
+    clientId: 'client-real',
     facebookUrl: 'https://www.facebook.com/example',
     social: "[{ name: 'Facebook', url: 'https://www.facebook.com/example', icon: 'mdi-facebook' }]",
     ...o
@@ -63,7 +63,7 @@ function config (o = {}) {
     `  theme: { primary: '#1F2328', onPrimary: '#FFFFFF', accent: '${v.accent}', onAccent: '#1F2328', accentText: '#8F5A22', background: '#F7F4EF', surface: '#FFFFFF', text: '#1F2328', muted: '#5B616B' },`,
     '  modules: { gallery: false, quoteForm: true },',
     '  projects: [],',
-    `  quoteForm: { emailjsPublicKey: '${v.publicKey}', emailjsServiceId: 'service_real', emailjsTemplateId: 'template_real', recaptchaSiteKey: 'site_key_real', photoMode: 'off', maxPhotos: 5 }`,
+    `  quoteForm: { formsEndpoint: 'https://forms.example.com/submit', formsClientId: '${v.clientId}', turnstileSiteKey: 'site_key_real', photoMode: 'off' }`,
     '}',
     ''
   ].join('\n')
@@ -130,7 +130,7 @@ describe('check-site.ps1 launch mode (launchReady: true)', () => {
   let run
   beforeAll(() => {
     run = runCheck({
-      config: config({ launchReady: true, publicKey: '', copy: [`${MARK} write the about text`] }),
+      config: config({ launchReady: true, clientId: '', copy: [`${MARK} write the about text`] }),
       placeholderImage: true
     })
   })
@@ -140,7 +140,7 @@ describe('check-site.ps1 launch mode (launchReady: true)', () => {
     expect(run.out).toContain('Mode: LAUNCH')
     expect(fails).toMatch(/site-config\.js:\d+ {2}unfinished:/)
     expect(fails).toContain('public/images/hero.jpg  placeholder image')
-    expect(fails).toMatch(/quoteForm\.emailjsPublicKey needs a real value before launch/)
+    expect(fails).toMatch(/quoteForm\.formsClientId needs a real value before launch/)
     expect(run.out).toContain('check-site: FAILED in LAUNCH mode')
     expect(run.code).toBe(1)
   })

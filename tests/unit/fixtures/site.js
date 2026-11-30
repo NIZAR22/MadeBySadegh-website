@@ -101,20 +101,15 @@ const base = () => ({
     { quote: 'Fast and tidy.', name: 'Sam R.', source: 'Thumbtack', stars: 5 }
   ],
   quoteForm: {
-    emailjsPublicKey: 'pk_test',
-    emailjsServiceId: 'service_test',
-    emailjsTemplateId: 'template_test',
-    recaptchaSiteKey: 'site_key_test',
+    formsEndpoint: 'https://forms.example.com/submit',
+    formsClientId: 'test-client',
+    turnstileSiteKey: 'site_key_test',
     projectTypes: ['Repair', 'Flooring', 'Other'],
     projectSizes: ['Small', 'Large'],
     timelines: ['ASAP', 'Later'],
     successMessage: 'Thanks! We will reply soon.',
     photoMode: 'off',
-    smsPhotoBody: 'Here are photos:',
-    maxPhotos: 3,
-    photoMaxEdge: 1280,
-    photoQuality: 0.7,
-    maxRequestBytes: 1900000
+    smsPhotoBody: 'Here are photos:'
   },
   analyticsId: ''
 })

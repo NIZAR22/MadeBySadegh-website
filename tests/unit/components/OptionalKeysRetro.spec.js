@@ -30,12 +30,10 @@ const lazyStubs = {
 const mountApp = site => mount(App, { localVue, vuetify: new Vuetify(), propsData: { site }, stubs: lazyStubs })
 const mountWith = (component, site) => mount(component, { localVue, vuetify: new Vuetify(), propsData: { site } })
 
-const RecaptchaStub = { name: 'VueRecaptcha', render: h => h('div'), methods: { reset () {} } }
 const mountForm = site => mount(QuoteForm, {
   localVue,
   vuetify: new Vuetify(),
-  propsData: { site },
-  stubs: { VueRecaptcha: RecaptchaStub, PhotoPicker: true }
+  propsData: { site }
 })
 const labels = wrapper => wrapper.findAll('label').wrappers.map(l => l.text())
 // The hint each text field / textarea was given (Vuetify shows it on focus)
