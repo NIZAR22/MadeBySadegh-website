@@ -248,7 +248,7 @@ const SITE = {
       'why.title': 'Why work with me',
       // Was "We come to you": web and automation work is remote
       'contact.locationValue': '',
-      'quote.lead': 'Tell me about your project and I\'ll get back to you within 1 business day.',
+      'quote.lead': 'Tell me about your project and I\'ll get back to you within 3 business days.',
       'quote.successSooner': 'Need to reach me sooner?',
       'quote.phoneHint': 'So I can call or text you back',
       'quote.messageHint': 'What needs doing, anything I should know',
@@ -432,7 +432,7 @@ const SITE = {
     showAddress: false,
     // Optional keys (see TEMPLATE-CHANGES.md):
     // what happens next, right above the send button
-    reassurance: 'I reply within 1 business day. Every project is quoted up front, no surprises.',
+    reassurance: 'I reply within 3 business days. Every project is quoted up front, no surprises.',
     // Budget, timeline and details under "Add more details (optional)"
     collapseOptional: true,
     // Fits at 390px; the form adds " (optional)"
@@ -449,7 +449,7 @@ const SITE = {
     comingSoonText: 'Online requests are coming soon — call, text or email me at madebysadegh@gmail.com.',
     projectSizes: [], // Empty hides the field: no dollar amounts on the site
     timelines: ['ASAP', 'Within a month', '1-3 months', 'Just planning'], // Empty hides the field.
-    successMessage: 'Thanks! I\'ll get back to you within 1 business day. Need it sooner? Call or text (407) 873-8425.',
+    successMessage: 'Thanks! I\'ll get back to you within 3 business days. Need it sooner? Call or text (407) 873-8425.',
     // Photo attachments:
     //   'off'     no photo option
     //   'sms'     a "Text photos of your project" button (needs smsHref)
