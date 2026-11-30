@@ -180,6 +180,10 @@ export default {
       if (this.q.preselectContact === false) return ['Call', 'Text'].includes(this.form.contactMethod)
       return !(this.q.phoneOptionalForEmail === true && this.form.contactMethod === 'Email')
     },
+    // Ask the reply method before the contact fields (see the template)
+    contactFirst () {
+      return this.q.preselectContact === false
+    },
     contactMethodLabel () {
       return this.q.preselectContact === false ? 'Best way to reach you *' : 'Best way to reach you'
     },
@@ -233,7 +237,11 @@ export default {
     // Re-check the email (and phone) fields when the preferred contact method changes
     'form.contactMethod' () {
       this.$nextTick(() => {
-        if (this.$refs.email) this.$refs.email.validate()
+        const email = this.$refs.email
+        // Asked first (contactFirst): the email field is still ahead of the
+        // visitor, so don't flag it as missing before they reach it; only
+        // re-check a typed value or clear an error already shown
+        if (email && (!this.contactFirst || this.form.email || email.hasError)) email.validate()
         const phone = this.$refs.phone
         const optional = this.q.phoneOptionalForEmail === true || this.q.preselectContact === false
         // Typed, or already showing an error that may no longer apply
@@ -846,7 +854,11 @@ export default {
 
           <p class="required-note muted">Fields marked * are required.</p>
 
-          <div class="row-2">
+          <!-- quoteForm.preselectContact: false asks "Best way to reach you"
+               right after the name, so Phone and Email show whether they
+               are required before the visitor reaches them. Otherwise the
+               template's order: name and phone, the choice, then email. -->
+          <template v-if="contactFirst">
             <v-text-field
               v-model="form.name"
               label="Your name *"
@@ -855,41 +867,87 @@ export default {
               autocomplete="name"
               required
             ></v-text-field>
+            <v-radio-group
+              v-model="form.contactMethod"
+              :label="contactMethodLabel"
+              :rules="rules.contactMethod"
+              row
+              class="mt-0"
+            >
+              <v-radio label="Call" value="Call"></v-radio>
+              <v-radio label="Text" value="Text"></v-radio>
+              <v-radio label="Email" value="Email"></v-radio>
+            </v-radio-group>
+            <div class="row-2">
+              <v-text-field
+                ref="phone"
+                v-model="form.phone"
+                :label="phoneLabel"
+                type="tel"
+                outlined
+                :rules="rules.phone"
+                autocomplete="tel-national"
+                :required="phoneRequired"
+                :hint="text.phoneHint"
+                @input="formatPhone"
+              ></v-text-field>
+              <v-text-field
+                ref="email"
+                v-model="form.email"
+                :label="form.contactMethod === 'Email' ? 'Email *' : 'Email (optional)'"
+                type="email"
+                outlined
+                :rules="rules.email"
+                autocomplete="email"
+              ></v-text-field>
+            </div>
+          </template>
+          <template v-else>
+            <div class="row-2">
+              <v-text-field
+                v-model="form.name"
+                label="Your name *"
+                outlined
+                :rules="rules.name"
+                autocomplete="name"
+                required
+              ></v-text-field>
+              <v-text-field
+                ref="phone"
+                v-model="form.phone"
+                :label="phoneLabel"
+                type="tel"
+                outlined
+                :rules="rules.phone"
+                autocomplete="tel-national"
+                :required="phoneRequired"
+                :hint="text.phoneHint"
+                @input="formatPhone"
+              ></v-text-field>
+            </div>
+
+            <v-radio-group
+              v-model="form.contactMethod"
+              :label="contactMethodLabel"
+              :rules="rules.contactMethod"
+              row
+              class="mt-0"
+            >
+              <v-radio label="Call" value="Call"></v-radio>
+              <v-radio label="Text" value="Text"></v-radio>
+              <v-radio label="Email" value="Email"></v-radio>
+            </v-radio-group>
+
             <v-text-field
-              ref="phone"
-              v-model="form.phone"
-              :label="phoneLabel"
-              type="tel"
+              ref="email"
+              v-model="form.email"
+              :label="form.contactMethod === 'Email' ? 'Email *' : 'Email (optional)'"
+              type="email"
               outlined
-              :rules="rules.phone"
-              autocomplete="tel-national"
-              :required="phoneRequired"
-              :hint="text.phoneHint"
-              @input="formatPhone"
+              :rules="rules.email"
+              autocomplete="email"
             ></v-text-field>
-          </div>
-
-          <v-radio-group
-            v-model="form.contactMethod"
-            :label="contactMethodLabel"
-            :rules="rules.contactMethod"
-            row
-            class="mt-0"
-          >
-            <v-radio label="Call" value="Call"></v-radio>
-            <v-radio label="Text" value="Text"></v-radio>
-            <v-radio label="Email" value="Email"></v-radio>
-          </v-radio-group>
-
-          <v-text-field
-            ref="email"
-            v-model="form.email"
-            :label="form.contactMethod === 'Email' ? 'Email *' : 'Email (optional)'"
-            type="email"
-            outlined
-            :rules="rules.email"
-            autocomplete="email"
-          ></v-text-field>
+          </template>
 
           <!-- Two columns only when the address field shows; otherwise City
                takes the full width instead of leaving an empty half -->

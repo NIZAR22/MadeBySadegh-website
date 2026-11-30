@@ -39,6 +39,17 @@ export default {
     footnote () {
       return isFilled(this.site.servicesFootnote) ? this.site.servicesFootnote : ''
     },
+    // Optional servicesFootnoteLink { text, href }: that exact phrase of the
+    // footnote becomes a link (e.g. to the quote form). Missing, unfinished,
+    // or the phrase not in the footnote: plain text, as before.
+    footnoteParts () {
+      const link = this.site.servicesFootnoteLink
+      const note = this.footnote
+      if (!note || !link || !isFilled(link.text) || !isFilled(link.href)) return null
+      const at = note.indexOf(link.text)
+      if (at < 0) return null
+      return { before: note.slice(0, at), text: link.text, href: link.href, after: note.slice(at + link.text.length) }
+    },
     // The licensing point is only added when the config flags allow it
     reasons () {
       return whyChooseUs(this.site)
@@ -117,6 +128,13 @@ export default {
   font-weight: 600;
 }
 
+/* servicesFootnoteLink: an ordinary underlined text link in accentText */
+.footnote__link {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .why {
   margin-top: 56px;
 }
@@ -171,7 +189,8 @@ export default {
         </ul>
       </div>
 
-      <p v-if="footnote" class="footnote">{{ footnote }}</p>
+      <p v-if="footnoteParts" class="footnote">{{ footnoteParts.before }}<a class="footnote__link" :href="footnoteParts.href">{{ footnoteParts.text }}</a>{{ footnoteParts.after }}</p>
+      <p v-else-if="footnote" class="footnote">{{ footnote }}</p>
 
       <div v-if="showWhy && reasons.length" class="why">
         <h3 class="why__title">{{ whyTitle }}</h3>

@@ -640,3 +640,46 @@ describe('App: floatingCall.hideWhileHeroCall', () => {
     scrolledOff.remove()
   })
 })
+
+describe('ServicesSection: servicesFootnoteLink', () => {
+  const note = 'Not sure what you need? Send me a quick description and I will tell you.'
+
+  it('without the key: the footnote is plain text', () => {
+    const wrapper = mountWith(ServicesSection, makeSite({ servicesFootnote: note }))
+    expect(wrapper.find('.footnote').text()).toBe(note)
+    expect(wrapper.find('.footnote a').exists()).toBe(false)
+  })
+
+  it('with the key: that phrase links to the target, the rest of the note unchanged', () => {
+    const wrapper = mountWith(ServicesSection, makeSite({ servicesFootnote: note, servicesFootnoteLink: { text: 'Send me a quick description', href: '#quote' } }))
+    const link = wrapper.find('.footnote a')
+    expect(link.text()).toBe('Send me a quick description')
+    expect(link.attributes('href')).toBe('#quote')
+    expect(wrapper.find('.footnote').text()).toBe(note)
+  })
+
+  it('a phrase not in the footnote: plain text, no broken link', () => {
+    const wrapper = mountWith(ServicesSection, makeSite({ servicesFootnote: note, servicesFootnoteLink: { text: 'Write to me', href: '#quote' } }))
+    expect(wrapper.find('.footnote a').exists()).toBe(false)
+  })
+})
+
+describe('QuoteForm: field order with preselectContact', () => {
+  // Order of the name, reply-method and phone controls in the rendered form
+  const order = wrapper => {
+    const html = wrapper.html()
+    return ['Your name *', 'Best way to reach you', 'Phone'].map(text => html.indexOf(text))
+  }
+
+  it('without the key: name, phone, then the reply method (template order)', () => {
+    const [name, method, phone] = order(mountForm(makeSite()))
+    expect(name).toBeLessThan(phone)
+    expect(phone).toBeLessThan(method)
+  })
+
+  it('false: name, the reply method, then phone', () => {
+    const [name, method, phone] = order(mountForm(makeSite({ quoteForm: { preselectContact: false } })))
+    expect(name).toBeLessThan(method)
+    expect(method).toBeLessThan(phone)
+  })
+})

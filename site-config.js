@@ -366,6 +366,9 @@ const SITE = {
     }
   ],
   servicesFootnote: 'Not sure what you need? Send me a quick description and I\'ll tell you straight.',
+  // Optional key (see TEMPLATE-CHANGES.md): the note's request becomes a
+  // real link to the project form
+  servicesFootnoteLink: { text: 'Send me a quick description', href: '#quote' },
   // "Why choose us" points. A licensing point is added automatically only
   // when the licensing flags allow it.
   // The three real differentiators (owner's wording, 2026-11-29). The hero
@@ -437,7 +440,8 @@ const SITE = {
     badges: ['Manufacturing software developer'],
     // Optional key: Sadegh's own closing line, in Inter (Yellowtail stays
     // only in the hero, DESIGN.md One-Script Rule)
-    signoff: 'When you call, you get me. I\'ll tell you straight what your business needs, and what it doesn\'t. — Sadegh'
+    // \u00A0 (no-break space) keeps "— Sadegh" together at any width
+    signoff: 'When you call, you get me. I\'ll tell you straight what your business needs, and what it doesn\'t. —\u00A0Sadegh'
   },
   // Verbatim reviews only. source must match a ratings[].source to share its badge.
   // Empty until real testimonials arrive (modules.reviews is off).
