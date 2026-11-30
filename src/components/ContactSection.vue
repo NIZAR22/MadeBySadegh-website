@@ -70,9 +70,26 @@ export default {
         locationValue: t('contact.locationValue', 'We come to you', true),
         // ui.text 'contact.lead' replaces the whole line under the title.
         // Unset: '' here, and the template shows its own "Get in touch with
-        // <strong>name</strong>" markup instead
+        // <strong>name</strong>" markup instead (see leadMode)
         lead: uiText(this.site, 'contact.lead', '')
       }
+    },
+    // 'custom' (ui.text 'contact.lead' set), 'hidden' (set to '') or
+    // 'template' (missing: "Get in touch with <strong>name</strong>")
+    leadMode () {
+      const value = ((this.site.ui || {}).text || {})['contact.lead']
+      if (typeof value !== 'string') return 'template'
+      return value === '' ? 'hidden' : 'custom'
+    },
+    // Optional contact.showLocation: false leaves out the "Based in <city>"
+    // card, for a remote business whose city is said elsewhere and which
+    // offers no visit. Missing or true: shown, as before.
+    showLocation () {
+      return !(this.site.contact && this.site.contact.showLocation === false)
+    },
+    // Cards actually shown, so a two-card row doesn't leave an empty column
+    cardCount () {
+      return 1 + (this.email ? 1 : 0) + (this.showLocation ? 1 : 0)
     }
   }
 }
@@ -90,6 +107,15 @@ export default {
 @media (min-width: 960px) {
   .contact-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* contact.showLocation: false (or no email): two cards, centred */
+  .contact-grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 760px;
+    margin: 0 auto;
+    /* Equal heights, so the cards don't look ragged side by side */
+    align-items: stretch;
   }
 }
 
@@ -213,10 +239,10 @@ export default {
   <section id="contact" class="section" aria-labelledby="contact-title">
     <div class="container-narrow">
       <h2 id="contact-title" class="section-title">{{ text.title }}</h2>
-      <p v-if="text.lead" class="section-lead">{{ text.lead }}</p>
-      <p v-else class="section-lead">Get in touch with <strong>{{ site.businessName }}</strong></p>
+      <p v-if="leadMode === 'custom'" class="section-lead">{{ text.lead }}</p>
+      <p v-else-if="leadMode === 'template'" class="section-lead">Get in touch with <strong>{{ site.businessName }}</strong></p>
 
-      <div class="contact-grid">
+      <div :class="['contact-grid', { 'contact-grid--2': cardCount === 2 }]">
         <!-- CALL US -->
         <div class="contact-card contact-card--call">
           <a class="contact-card__link" :href="site.phoneHref">
@@ -240,7 +266,7 @@ export default {
         </div>
 
         <!-- LOCATION: where the business is based, with a small map -->
-        <div class="contact-card contact-card--location">
+        <div v-if="showLocation" class="contact-card contact-card--location">
           <span class="mdi mdi-map-marker contact-card__icon" aria-hidden="true"></span>
           <h3>Based in {{ site.baseCity }}</h3>
           <p v-if="text.locationValue" class="contact-card__value">{{ text.locationValue }}</p>

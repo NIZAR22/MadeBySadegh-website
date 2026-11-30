@@ -32,6 +32,20 @@ const MESSAGE_MAX = 1000
 // gets a fresh object.
 const emptyForm = emptyQuoteForm
 
+/**
+ * A fresh form for this site. Optional quoteForm.preselectContact: false
+ * leaves "Best way to reach you" unchosen, so the visitor picks one and the
+ * phone number is never required by a default they didn't choose. Missing:
+ * 'Call' is preselected, as before.
+ * @param {object} site
+ * @returns {object}
+ */
+function freshForm (site) {
+  const form = emptyForm()
+  if ((site.quoteForm || {}).preselectContact === false) form.contactMethod = ''
+  return form
+}
+
 export default {
   name: 'QuoteForm',
 
@@ -43,7 +57,7 @@ export default {
 
   data () {
     return {
-      form: emptyForm(),
+      form: freshForm(this.site),
       photos: [],
       // 'idle' | 'sending' | 'success' | 'error'
       // (A preview site whose EmailJS keys aren't set up isn't a status: it
@@ -82,6 +96,8 @@ export default {
           v => this.form.contactMethod !== 'Email' || !!(v && v.trim()) || 'Please enter your email, or choose Call or Text',
           v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Please enter a valid email'
         ],
+        // Only reachable when nothing is preselected (quoteForm.preselectContact: false)
+        contactMethod: [v => !!v || 'Please choose how I should reply'],
         city: [v => !!v || 'Please choose your city'],
         projectType: [v => !!v || 'Please choose a project type'],
         message: [v => !v || v.length <= MESSAGE_MAX || `Please keep it under ${MESSAGE_MAX} characters`]
@@ -160,7 +176,12 @@ export default {
     // optional when the visitor chooses an email reply (it's still checked
     // if they type one). Missing: phone is always required, as before.
     phoneRequired () {
+      // Nothing preselected: required only once Call or Text is chosen
+      if (this.q.preselectContact === false) return ['Call', 'Text'].includes(this.form.contactMethod)
       return !(this.q.phoneOptionalForEmail === true && this.form.contactMethod === 'Email')
+    },
+    contactMethodLabel () {
+      return this.q.preselectContact === false ? 'Best way to reach you *' : 'Best way to reach you'
     },
     phoneLabel () {
       return this.phoneRequired ? 'Phone *' : 'Phone (optional)'
@@ -213,7 +234,10 @@ export default {
     'form.contactMethod' () {
       this.$nextTick(() => {
         if (this.$refs.email) this.$refs.email.validate()
-        if (this.q.phoneOptionalForEmail === true && this.$refs.phone && this.form.phone) this.$refs.phone.validate()
+        const phone = this.$refs.phone
+        const optional = this.q.phoneOptionalForEmail === true || this.q.preselectContact === false
+        // Typed, or already showing an error that may no longer apply
+        if (optional && phone && (this.form.phone || phone.hasError)) phone.validate()
       })
     },
     // quoteForm.saveDraft: keep a copy of the half-filled form for this tab
@@ -481,7 +505,7 @@ export default {
      */
     finishSuccess () {
       this.status = 'success'
-      this.form = emptyForm()
+      this.form = freshForm(this.site)
       this.photos = []
       this.detailsOpen = false
       // Sent: nothing to restore any more (the watcher above re-saves the
@@ -847,7 +871,8 @@ export default {
 
           <v-radio-group
             v-model="form.contactMethod"
-            label="Best way to reach you"
+            :label="contactMethodLabel"
+            :rules="rules.contactMethod"
             row
             class="mt-0"
           >

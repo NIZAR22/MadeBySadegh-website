@@ -64,6 +64,12 @@ export default {
     // without them render as sliders, as they always have.
     isLinkCard (project) {
       return !!(project.url && project.image)
+    },
+    // Optional projects[].hideLink: true shows the screenshot card without
+    // any link (no clickable screenshot, no "Visit site"), e.g. while the
+    // client's new site isn't live yet. Missing: linked, as before.
+    linkShown (project) {
+      return project.hideLink !== true
     }
   }
 }
@@ -134,6 +140,11 @@ export default {
 
 .link-card__shot:hover img {
   transform: scale(1.02);
+}
+
+/* projects[].hideLink: an unlinked screenshot doesn't react to the pointer */
+div.link-card__shot:hover img {
+  transform: none;
 }
 
 .link-card__caption {
@@ -219,6 +230,7 @@ export default {
                clearly named link per project, not two. -->
           <figure v-if="isLinkCard(project)" class="link-card">
             <a
+              v-if="linkShown(project)"
               class="link-card__shot"
               :href="project.url"
               target="_blank"
@@ -235,6 +247,16 @@ export default {
                 decoding="async"
               >
             </a>
+            <div v-else class="link-card__shot">
+              <img
+                :src="asset(project.image)"
+                :alt="project.alt || project.title"
+                :width="project.width || imageSize.width"
+                :height="project.height || imageSize.height"
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
             <figcaption class="link-card__caption">
               <!-- Optional projects[].label, e.g. "Concept": a visible tag so the
                    screenshot alone can't be mistaken for a client's site -->
@@ -243,6 +265,7 @@ export default {
               <span v-if="showCategory" class="category">{{ project.category }}</span>
               <p v-if="project.description" class="link-card__description">{{ project.description }}</p>
               <a
+                v-if="linkShown(project)"
                 class="btn btn--outline link-card__visit"
                 :href="project.url"
                 target="_blank"

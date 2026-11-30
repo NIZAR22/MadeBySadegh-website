@@ -535,3 +535,108 @@ describe('Empty site.tagline leaves no empty lines (header, phone menu, footer)'
     expect(mountWith(SiteFooter, site).find('.footer__trust').exists()).toBe(false)
   })
 })
+
+describe('QuoteForm: preselectContact', () => {
+  it("without the key: 'Call' preselected, phone required, label without *", () => {
+    const wrapper = mountForm(makeSite())
+    expect(wrapper.vm.form.contactMethod).toBe('Call')
+    expect(wrapper.vm.phoneRequired).toBe(true)
+    expect(wrapper.vm.contactMethodLabel).toBe('Best way to reach you')
+  })
+
+  it('false: nothing chosen, a choice is required, and phone only once Call or Text is picked', async () => {
+    const wrapper = mountForm(makeSite({ quoteForm: { preselectContact: false } }))
+    expect(wrapper.vm.form.contactMethod).toBe('')
+    expect(wrapper.vm.contactMethodLabel).toBe('Best way to reach you *')
+    expect(labels(wrapper)).toContain('Phone (optional)')
+    expect(wrapper.vm.rules.contactMethod[0]('')).toBe('Please choose how I should reply')
+    wrapper.vm.form.contactMethod = 'Text'
+    await wrapper.vm.$nextTick()
+    expect(labels(wrapper)).toContain('Phone *')
+    wrapper.vm.form.contactMethod = 'Email'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.vm.phoneRequired).toBe(false)
+  })
+
+  it('false: the form after a successful send starts unchosen again', () => {
+    const wrapper = mountForm(makeSite({ quoteForm: { preselectContact: false } }))
+    wrapper.vm.form.contactMethod = 'Call'
+    wrapper.vm.finishSuccess()
+    expect(wrapper.vm.form.contactMethod).toBe('')
+  })
+})
+
+describe('ContactSection: contact.showLocation and an empty contact.lead', () => {
+  it('without the keys: three cards and the template lead', () => {
+    const wrapper = mountWith(ContactSection, makeSite())
+    expect(wrapper.find('.contact-card--location').exists()).toBe(true)
+    expect(wrapper.find('.contact-grid').classes()).not.toContain('contact-grid--2')
+    expect(wrapper.find('.section-lead').text()).toContain('Get in touch with')
+  })
+
+  it("showLocation false: no location card, two-column grid; contact.lead '' hides the lead", () => {
+    const wrapper = mountWith(ContactSection, makeSite({ contact: { showLocation: false }, ui: { text: { 'contact.lead': '' } } }))
+    expect(wrapper.find('.contact-card--location').exists()).toBe(false)
+    expect(wrapper.find('.contact-grid').classes()).toContain('contact-grid--2')
+    expect(wrapper.find('.section-lead').exists()).toBe(false)
+  })
+})
+
+describe('AboutSection: about.signoff', () => {
+  it('without the key: no closing line', () => {
+    expect(mountWith(AboutSection, makeSite()).find('.about__signoff').exists()).toBe(false)
+  })
+
+  it('with the key: one closing line after the text', () => {
+    const wrapper = mountWith(AboutSection, makeSite({ about: { signoff: 'When you call, you get me. — Alex' } }))
+    const line = wrapper.find('.about__signoff')
+    expect(line.text()).toBe('When you call, you get me. — Alex')
+    expect(line.element.parentElement.classList.contains('about__text')).toBe(true)
+  })
+})
+
+describe('GallerySection: projects[].hideLink', () => {
+  const project = { title: 'Site', category: 'Website', url: 'https://example.com/', image: 'images/x.jpg', alt: 'x' }
+
+  it('without the key: linked screenshot and Visit site', () => {
+    const wrapper = mountWith(GallerySection, makeSite({ projects: [project] }))
+    expect(wrapper.find('a.link-card__shot').exists()).toBe(true)
+    expect(wrapper.find('.link-card__visit').exists()).toBe(true)
+  })
+
+  it('hideLink: the screenshot without a link and no Visit site', () => {
+    const wrapper = mountWith(GallerySection, makeSite({ projects: [{ ...project, hideLink: true }] }))
+    expect(wrapper.find('a.link-card__shot').exists()).toBe(false)
+    expect(wrapper.find('div.link-card__shot img').exists()).toBe(true)
+    expect(wrapper.find('.link-card__visit').exists()).toBe(false)
+    expect(wrapper.findAll('a').length).toBe(0)
+  })
+})
+
+describe('App: floatingCall.hideWhileHeroCall', () => {
+  // A fake hero call button at the given viewport position
+  const placeButton = (top, bottom) => {
+    const button = document.createElement('a')
+    button.className = 'hero__cta--secondary'
+    button.getBoundingClientRect = () => ({ top, bottom, left: 16, right: 374 })
+    document.body.appendChild(button)
+    return button
+  }
+
+  it('without the key: the hero button never hides the floating button', () => {
+    const button = placeButton(600, 660)
+    const wrapper = mountApp(makeSite())
+    expect(wrapper.vm.heroCallOnScreen(844)).toBe(false)
+    button.remove()
+  })
+
+  it('with the key: hidden while the hero call button is on screen, back once it has scrolled off', () => {
+    const wrapper = mountApp(makeSite({ floatingCall: { hideWhileHeroCall: true } }))
+    const onScreen = placeButton(600, 660)
+    expect(wrapper.vm.heroCallOnScreen(844)).toBe(true)
+    onScreen.remove()
+    const scrolledOff = placeButton(-200, -140)
+    expect(wrapper.vm.heroCallOnScreen(844)).toBe(false)
+    scrolledOff.remove()
+  })
+})

@@ -84,6 +84,8 @@ export default {
     // True while the floating call button would sit on top of text (see
     // checkFabOverlap); the button then steps aside until the text scrolls past
     fabOverText: false,
+    // floatingCall.hideWhileHeroCall: the hero's own call button is on screen
+    heroCallVisible: false,
     // Section currently on screen: underlines its menu entry and decides
     // whether the floating call button shows. Starts on the hero (Home).
     activeSection: 'top',
@@ -161,7 +163,7 @@ export default {
     // while the drawer, which has its own Call Now button, is open, and while
     // it would cover text (fabOverText)
     showFloatingCall () {
-      return !this.menuOpen && !this.fabOverText && !NO_FLOATING_CALL.includes(this.activeSection)
+      return !this.menuOpen && !this.fabOverText && !this.heroCallVisible && !NO_FLOATING_CALL.includes(this.activeSection)
     },
     // Optional "Preview" ribbon: preview builds with showPreviewBadge only
     showPreviewBadge () {
@@ -307,6 +309,24 @@ export default {
         bottom: height - FAB_GAP
       }
       this.fabOverText = coversText(rect, { ignore: this.$refs.fab || null })
+      this.heroCallVisible = this.heroCallOnScreen(height)
+    },
+
+    /**
+     * Optional floatingCall.hideWhileHeroCall: true hides the floating call
+     * button while any part of the hero's call button (.hero__cta--secondary,
+     * or the primary one if there's no secondary) is in the viewport, so the
+     * page never shows two call buttons at once. Missing: always false, so
+     * the button behaves as before.
+     * @param {number} viewportHeight
+     * @returns {boolean}
+     */
+    heroCallOnScreen (viewportHeight) {
+      if (!(this.site.floatingCall && this.site.floatingCall.hideWhileHeroCall === true)) return false
+      const button = document.querySelector('.hero__cta--secondary') || document.querySelector('.hero__cta--primary')
+      if (!button || typeof button.getBoundingClientRect !== 'function') return false
+      const box = button.getBoundingClientRect()
+      return box.bottom > 0 && box.top < viewportHeight
     },
 
     async onResize () {

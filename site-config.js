@@ -242,7 +242,8 @@ const SITE = {
       'contact.emailTitle': 'Email Me',
       // "Click to email" dropped: the card title already says "Email Me"
       'contact.emailHint': '',
-      'contact.lead': 'Get in touch',
+      // '' hides the line under "Contact Me": it only repeated the title
+      'contact.lead': '',
       'services.lead': 'What I can help you with',
       'why.title': 'Why work with me',
       // Was "We come to you": web and automation work is remote
@@ -267,7 +268,14 @@ const SITE = {
   // Optional keys (see TEMPLATE-CHANGES.md): a home-based remote business
   // needs no map or directions, and the Brevard line and town list are
   // said once, in the Service Area section
-  contact: { showMap: false, showAreaSummary: false },
+  // showLocation: false drops the "Based in Palm Bay" card: nothing to do
+  // there for a remote business, and Palm Bay is said in the hero, Why
+  // Choose and Service Area
+  contact: { showMap: false, showAreaSummary: false, showLocation: false },
+  // Optional key (see TEMPLATE-CHANGES.md): no floating call button while
+  // the hero's "Call or text" button is on screen, so there are never two
+  // call buttons at once and it doesn't cover the Services heading
+  floatingCall: { hideWhileHeroCall: true },
   footer: { showServiceArea: false },
 
   // ---- Menu ----
@@ -397,11 +405,14 @@ const SITE = {
       // so the visible tag (optional key) says so
       title: 'Tru Lawns: website and Google Business Profile',
       label: 'In progress',
+      // Optional key: no link (screenshot or "Visit site") until the new
+      // site is live; the preview build isn't something to send people to
+      hideLink: true,
       category: 'Website',
       description: 'Website, quote form and an AI receptionist plan.',
       // Still the GitHub Pages build: trulawnsfl.com serves the old
       // WordPress site until the new one goes live there.
-      // TODO: switch url to https://trulawnsfl.com once the new site is live there
+      // TODO: switch url to https://trulawnsfl.com and remove hideLink once the new site is live there
       url: 'https://nizar22.github.io/TruLawns-website/',
       image: 'images/portfolio/01-tru-lawns.jpg',
       alt: 'Tru Lawns website homepage'
@@ -410,6 +421,7 @@ const SITE = {
   ],
   // Owner photo: 800x1000 (4:5) JPEG. Blank lines in text start new paragraphs.
   about: {
+    // TODO: add a real headshot of Sadegh later (Orbit can stay beside it)
     // Orbit, the mascot, instead of a headshot (owner's decision). photoAlt
     // (optional key) says what it really is, never "a photo of Sadegh".
     photo: 'images/orbit-full.svg',
@@ -422,7 +434,10 @@ const SITE = {
       'Now I bring that to small businesses on the Space Coast: websites that bring in customers, automations that cut out busywork, and AI tools that answer when you can\'t.',
     // "Made to work." is a tagline, not a credential, and "Palm Bay Local"
     // repeated the hero's "Local to Palm Bay"
-    badges: ['Software Developer']
+    badges: ['Manufacturing software developer'],
+    // Optional key: Sadegh's own closing line, in Inter (Yellowtail stays
+    // only in the hero, DESIGN.md One-Script Rule)
+    signoff: 'When you call, you get me. I\'ll tell you straight what your business needs, and what it doesn\'t. — Sadegh'
   },
   // Verbatim reviews only. source must match a ratings[].source to share its badge.
   // Empty until real testimonials arrive (modules.reviews is off).
@@ -468,6 +483,9 @@ const SITE = {
     saveDraft: true,
     // No phone number needed from someone who asked for an email reply
     phoneOptionalForEmail: true,
+    // Optional key: no reply method preselected, so the visitor picks one
+    // and the phone is only required once they choose Call or Text
+    preselectContact: false,
     // Orbit's avatar beside the section title (decorative)
     headingImage: 'images/orbit-avatar.svg',
     comingSoonText: 'Online requests are coming soon — call, text or email me at madebysadegh@gmail.com.',

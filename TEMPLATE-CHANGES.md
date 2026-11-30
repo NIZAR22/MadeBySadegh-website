@@ -95,6 +95,13 @@ More files to copy into the template:
 | QuoteForm.vue | `quoteForm.timelineLabel` | "When do you need it done? (optional)" | `<label> (optional)` | The long label was cut off at 390px |
 | QuoteForm.vue | `quoteForm.saveDraft: true` | Nothing stored | Entries (never the honeypot or photos) kept in **sessionStorage** (never localStorage) and restored after a reload; cleared after a successful send. Bad or non-text stored values are ignored. | A reload no longer wipes a half-filled form |
 | QuoteForm.vue | `quoteForm.headingImage` | No image | 48px decorative image in the section title | Mascot avatar |
+| ContactSection.vue | `contact.showLocation: false` | "Based in <city>" card | Left out; with two cards the desktop grid becomes two centred columns | A remote business has nothing to visit |
+| ContactSection.vue | `ui.text['contact.lead']: ''` | "Get in touch with **name**" | `''` hides the lead line; any other text replaces it; missing keeps the template markup | The lead only repeated the title |
+| AboutSection.vue | `about.signoff` | No line | One closing line from the owner after the text, body font, semibold | A human sign-off next to a mascot |
+| GallerySection.vue | `projects[].hideLink: true` | Screenshot and "Visit site" both link to `url` | No link at all (plain screenshot, no button) | Client site not live yet |
+| App.vue | `floatingCall.hideWhileHeroCall: true` | Floating call button shows from the top | Hidden while the hero's call button is in the viewport, checked with the existing scroll/resize check | Never two call buttons at once; it covered the Services heading |
+| QuoteForm.vue | `quoteForm.preselectContact: false` | 'Call' preselected (so phone required) | Nothing preselected; a choice is required ("Best way to reach you *"); phone required only once Call or Text is chosen; a reset after sending starts unchosen again | No requirement the visitor didn't choose |
+| style-options.css | (`cardStyle: 'ink'`, `typeScale: 'readable'`) | — | About badges become outlined plain tags (not filled pills); About paragraphs max 70ch; slider tags 6px radius instead of 4px. Only sites with those switches change. | Critique fixes |
 | App.vue, SiteFooter.vue | (empty `site.tagline`) | An empty `''` still rendered empty tagline elements under the name | With `tagline: ''` (and, in the footer, no licensing claim) the header, phone-menu and footer tagline elements are left out. Any non-empty tagline renders exactly as before. | Tagline shown only in the hero (`hero.tagline`) |
 
 ### Accessibility fixes (apply to ALL sites, no key)

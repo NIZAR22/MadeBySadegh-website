@@ -37,6 +37,12 @@ export default {
     mascot () {
       return this.site.about.photoStyle === 'mascot'
     },
+    // Optional about.signoff: one closing line from the owner after the
+    // text, in the body font. Missing or unfinished: no line, as before.
+    signoff () {
+      const line = this.site.about.signoff
+      return isFilled(line) ? line : ''
+    },
     heading () {
       const first = isFilled(this.site.ownerName) ? this.site.ownerName.split(' ')[0] : ''
       return first ? `Meet ${first}` : 'Meet the Owner'
@@ -76,6 +82,13 @@ export default {
 .about__text p {
   font-size: 1.125rem;
   margin: 0 0 16px;
+}
+
+/* about.signoff: the owner's closing line, set apart from the paragraphs */
+.about__signoff {
+  margin: 20px 0 0;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .badges {
@@ -146,6 +159,7 @@ export default {
         >
         <div class="about__text">
           <p v-for="(paragraph, index) in textParagraphs" :key="index">{{ paragraph }}</p>
+          <p v-if="signoff" class="about__signoff">{{ signoff }}</p>
 
           <ul v-if="badges.length" class="badges">
             <li v-for="(badge, index) in badges" :key="index" class="badge">
