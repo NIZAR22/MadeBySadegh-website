@@ -31,11 +31,10 @@ const SITE = {
   // even with to-do markers and placeholder images left. The check script
   // reports those as warnings instead of failures, search engines are told not
   // to index the page (noindex meta tag, robots.txt "Disallow: /", no JSON-LD,
-  // sitemap.xml or llms.txt), and if the EmailJS keys aren't real yet the form
-  // asks visitors to call or text instead of sending.
+  // sitemap.xml or llms.txt).
   // true = LAUNCH: everything is strict. Every marker and placeholder image
-  // fails the check, the quote-form keys must be real or the build stops, and
-  // the page is indexable. Only an explicit true counts.
+  // fails the check, the quote-form settings must be filled in, and the page
+  // is indexable. Only an explicit true counts.
   launchReady: true,
   // Small "Preview" ribbon in the corner while launchReady is false. Off by
   // default so the preview looks finished when shown to the client; never
@@ -401,17 +400,14 @@ const SITE = {
   // Empty until real testimonials arrive (modules.reviews is off).
   reviews: [],
   quoteForm: {
-    // EmailJS and reCAPTCHA keys for this client. They end up in the public
-    // JavaScript anyway (that's how EmailJS works), so they live here rather
-    // than in secrets. SETUP.md explains how to create them; a production
-    // build stops if any still contains a to-do marker.
-    // The template is the NOTIFICATION template; its Auto-Reply tab sends
-    // the customer's copy. The reCAPTCHA secret lives in EmailJS's template
-    // settings, never here.
-    emailjsPublicKey: 'FS7lqVI1sl8Q6eRg3',
-    emailjsServiceId: 'service_n9f7nb9',
-    emailjsTemplateId: 'template_xpfki8n',
-    recaptchaSiteKey: '6LdLhDEuAAAAAM6X9WoTRZ6lS0lo41IZ92gLkPJv',
+    // The form posts to the mbs-forms Worker (NIZAR22/mbs-forms), which
+    // checks for spam and emails the lead and the customer's auto-reply.
+    // formsClientId must match this site's id in the Worker's clients.js.
+    // The Turnstile site key is public (it ships in the page); the Turnstile
+    // secret lives only in the Worker, never here.
+    formsEndpoint: 'https://forms.madebysadegh.work/submit',
+    formsClientId: 'made-by-sadegh',
+    turnstileSiteKey: '0x4AAAAAAGaQnJap5qecygwR',
     projectTypes: [
       'New Website',
       'Website Redesign',
@@ -425,7 +421,7 @@ const SITE = {
     submitLabel: 'Send My Project Details',
     // The size field would be the budget; it's hidden (projectSizes is
     // empty) because the site shows no prices or dollar amounts. Label it
-    // "Budget" in the EmailJS template if it ever comes back.
+    // "Budget" if it ever comes back.
     sizeLabel: 'Budget',
     // No street address field (optional key, see TEMPLATE-CHANGES.md): web
     // and automation work doesn't need the customer's street. City is enough.
@@ -446,25 +442,15 @@ const SITE = {
     preselectContact: false,
     // Orbit's avatar beside the section title (decorative)
     headingImage: 'images/orbit-avatar.svg',
-    comingSoonText: 'Online requests are coming soon — call, text or email me at madebysadegh@gmail.com.',
     projectSizes: [], // Empty hides the field: no dollar amounts on the site
     timelines: ['ASAP', 'Within a month', '1-3 months', 'Just planning'], // Empty hides the field.
     successMessage: 'Thanks! I\'ll get back to you within 3 business days. Need it sooner? Call or text (407) 873-8425.',
-    // Photo attachments:
-    //   'off'     no photo option
-    //   'sms'     a "Text photos of your project" button (needs smsHref)
-    //   'emailjs' photos resized in the browser and sent as attachments
-    //             (needs EmailJS Professional or higher; see SETUP.md)
+    // Photos (the form never uploads files):
+    //   'off'  no photo option
+    //   'sms'  a "Text photos of your project" button (needs smsHref)
     // 'off': project details for web and automation work arrive as text, so
-    // the form has no photo option and no "Text photos" button. The four
-    // photo settings below are template defaults, unused while this is off.
-    photoMode: 'off',
-    maxPhotos: 5,
-    photoMaxEdge: 1280, // Longest side in pixels after resizing
-    photoQuality: 0.7, // JPEG quality 0-1
-    // EmailJS Professional rejects requests over 2 MB; staying a little under
-    // leaves room for the text fields and EmailJS's own envelope.
-    maxRequestBytes: 1900000
+    // the form has no photo option and no "Text photos" button.
+    photoMode: 'off'
   },
   analyticsId: '' // Google Analytics 4 ID (G-XXXXXXX). Empty = no analytics loaded.
 }

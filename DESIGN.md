@@ -246,7 +246,7 @@ Icons are sized separately from text: 1.5rem (24px) inline and in buttons, and 3
 
 **The Reading Rule.** Inter is never below 1.0625rem (17px), with line height 1.6 and lines no wider than about 70 characters.
 
-**The Email Exception Rule.** HTML emails (the EmailJS quote notification table) use Arial 14px, because mail apps only have web-safe fonts, with grey labels (#5B616B) and navy values (#0F2A44). Arial and that grey appear nowhere on the site itself.
+**The Email Exception Rule.** HTML emails (the lead alert and auto-reply, built by the mbs-forms Worker, not by this site) use Arial, because mail apps only have web-safe fonts. Arial appears nowhere on the site itself.
 
 ## Layout
 

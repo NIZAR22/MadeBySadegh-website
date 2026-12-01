@@ -8,9 +8,7 @@ import {
   sitemapXml,
   llmsTxt,
   searchEngineFiles,
-  isLaunchReady,
-  missingFormKeys,
-  assertFormKeys
+  isLaunchReady
 } from '../../../build/site-build'
 import { makeSite } from '../fixtures/site'
 
@@ -188,35 +186,5 @@ describe('preview mode (launchReady: false)', () => {
 
   it('publishes only robots.txt: no sitemap.xml and no llms.txt', () => {
     expect(Object.keys(searchEngineFiles(preview()))).toEqual(['robots.txt'])
-  })
-})
-
-describe('form key guard', () => {
-  it('lists unfinished keys', () => {
-    const site = makeSite({ quoteForm: { emailjsServiceId: 'TODO id', recaptchaSiteKey: '' } })
-    expect(missingFormKeys(site)).toEqual(['quoteForm.emailjsServiceId', 'quoteForm.recaptchaSiteKey'])
-  })
-
-  it('ignores the keys when the quote form is off', () => {
-    expect(missingFormKeys(makeSite({ modules: { quoteForm: false }, quoteForm: { emailjsServiceId: '' } }))).toEqual([])
-  })
-
-  it('stops a launch build with unfinished keys', () => {
-    const site = makeSite({ quoteForm: { emailjsPublicKey: 'TODO key' } })
-    expect(() => assertFormKeys(site, { template: false })).toThrow(/launchReady is true.*emailjsPublicKey/)
-  })
-
-  it('lets a launch build with real keys through', () => {
-    expect(() => assertFormKeys(makeSite(), { template: false })).not.toThrow()
-  })
-
-  it('lets a preview build with unfinished keys through', () => {
-    const site = preview({ quoteForm: { emailjsPublicKey: 'TODO key', recaptchaSiteKey: 'TODO key' } })
-    expect(() => assertFormKeys(site, { template: false })).not.toThrow()
-  })
-
-  it('lets the template repo through even if it were marked launchReady', () => {
-    const site = makeSite({ quoteForm: { emailjsPublicKey: 'TODO key' } })
-    expect(() => assertFormKeys(site, { template: true })).not.toThrow()
   })
 })

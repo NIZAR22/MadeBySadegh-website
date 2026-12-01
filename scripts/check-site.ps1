@@ -183,12 +183,11 @@ if ($AllowMarkers) {
     }
   }
 
-  # Launching needs real quote-form keys. A marker in a key is already
-  # reported above as an unfinished line (so it isn't listed twice); this adds
-  # keys left empty, which the marker scan can't see. (The build refuses
-  # both too, but this says so before pushing.)
+  # Launching needs the quote form's mbs-forms settings. A marker in one is
+  # already reported above as an unfinished line (so it isn't listed twice);
+  # this adds settings left empty, which the marker scan can't see.
   if ($launchReady -and $site.modules.quoteForm) {
-    foreach ($key in @('emailjsPublicKey', 'emailjsServiceId', 'emailjsTemplateId', 'recaptchaSiteKey')) {
+    foreach ($key in @('formsEndpoint', 'formsClientId', 'turnstileSiteKey')) {
       $value = [string] $site.quoteForm.$key
       if (-not $value.Trim()) {
         Add-Fail 'site-config.js' (Get-ConfigLine "^\s*$key\s*:") "quoteForm.$key needs a real value before launch (SETUP.md 1)"
@@ -470,8 +469,8 @@ $mode = $site.quoteForm.photoMode
 if ($mode -eq 'sms' -and -not $site.smsHref) {
   Add-Warn 'site-config.js' 0 "quoteForm.photoMode is 'sms' but smsHref is empty, so no photo option will show"
 }
-if ($mode -eq 'emailjs') {
-  Add-Warn 'site-config.js' 0 "quoteForm.photoMode is 'emailjs': the client's EmailJS account must be on the Professional plan or higher, with photo_1..photo_$($site.quoteForm.maxPhotos) attachments set up (SETUP.md)"
+if ($mode -and $mode -ne 'off' -and $mode -ne 'sms') {
+  Add-Warn 'site-config.js' 0 "quoteForm.photoMode '$mode' isn't supported (use 'off' or 'sms'), so no photo option will show"
 }
 
 # =====================================================================

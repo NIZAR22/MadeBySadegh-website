@@ -1,35 +1,58 @@
 <script>
-// EmailJS sends the form by email straight from the browser, so the site
-// needs no server. Keys come from site-config.js (quoteForm.*).
-import emailjs from '@emailjs/browser'
-import { VueRecaptcha } from 'vue-recaptcha'
+// The form posts to the mbs-forms Worker (site-config.js quoteForm.formsEndpoint),
+// which checks for spam and sends the lead and the customer's auto-reply.
+// No keys live in the page except the public Turnstile site key.
 import SITE from '@site-config'
-import PhotoPicker from './PhotoPicker.vue'
 import { formatPhoneInput } from '@/utils/format'
-import { requestBytes } from '@/utils/photos'
-import { isFilled, emailjsKeysFilled, photoMode, smsLink, uiText, asset } from '@/utils/site'
-import { emptyQuoteForm, detailsHtml, submittedAt } from '@/utils/quoteEmail'
+import { isFilled, photoMode, smsLink, uiText, asset } from '@/utils/site'
+import { emptyQuoteForm, quotePayload } from '@/utils/quotePayload'
 
 // sessionStorage key for the optional half-filled-form draft (quoteForm.saveDraft).
 // sessionStorage, never localStorage: the draft lives only as long as this
 // browser tab, so personal details aren't left behind on a shared computer.
 const DRAFT_KEY = 'quote-form-draft'
 // Fields that go into a draft: what the visitor typed or picked. Never the
-// honeypot, and never photos (too large, and they may be private).
+// honeypot.
 const DRAFT_FIELDS = Object.keys(emptyQuoteForm()).filter(key => key !== 'website')
 
-// How long to wait for Google's reCAPTCHA widget before saying it didn't load
-const CAPTCHA_LOAD_TIMEOUT = 15000
-// Google's public reCAPTCHA test key: always passes, and works on localhost,
-// so local development never needs the client's real key
-const RECAPTCHA_TEST_KEY = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
-// Longest message accepted; long enough for detail, short enough to stay
-// well inside EmailJS's request limit alongside photos
+// Cloudflare Turnstile, the spam check the Worker verifies. render=explicit:
+// the widget is drawn by turnstile.render() in mounted(), once the form exists.
+const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+// Cloudflare's public test site key: always passes and works on localhost,
+// so local development never needs the real key's hostname list
+const TURNSTILE_TEST_KEY = '1x00000000000000000000AA'
+// How long to wait for the Turnstile script before saying it didn't load
+const TURNSTILE_LOAD_TIMEOUT = 15000
+// Longest message accepted; long enough for detail, short enough for one email
 const MESSAGE_MAX = 1000
 
-// Empty form values come from QUOTE_FIELDS (utils/quoteEmail.js), the same
-// list the email's details table is built from. A function so every reset
-// gets a fresh object.
+let turnstileLoading = null
+
+/**
+ * Loads the Turnstile script once per page.
+ * @returns {Promise<object>} window.turnstile
+ */
+function loadTurnstile () {
+  if (window.turnstile) return Promise.resolve(window.turnstile)
+  if (!turnstileLoading) {
+    turnstileLoading = new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = TURNSTILE_SRC
+      script.async = true
+      script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile missing')))
+      script.onerror = () => {
+        turnstileLoading = null
+        reject(new Error('Turnstile failed to load'))
+      }
+      document.head.appendChild(script)
+    })
+  }
+  return turnstileLoading
+}
+
+// Empty form values come from QUOTE_FIELDS (utils/quotePayload.js), the same
+// list the request body is built from. A function so every reset gets a
+// fresh object.
 const emptyForm = emptyQuoteForm
 
 /**
@@ -49,8 +72,6 @@ function freshForm (site) {
 export default {
   name: 'QuoteForm',
 
-  components: { VueRecaptcha, PhotoPicker },
-
   props: {
     site: { type: Object, default: () => SITE }
   },
@@ -58,23 +79,22 @@ export default {
   data () {
     return {
       form: freshForm(this.site),
-      photos: [],
       // 'idle' | 'sending' | 'success' | 'error'
-      // (A preview site whose EmailJS keys aren't set up isn't a status: it
-      // is known before anyone types, so the coming-soon notice and the
-      // disabled button come straight from the `connected` computed below.)
       status: 'idle',
       errorMessage: '',
       messageMax: MESSAGE_MAX,
 
-      // reCAPTCHA renders once the form is near the screen (see mounted),
-      // so Google's script doesn't load for visitors who never scroll down
-      showCaptcha: false,
-      captchaReady: false,
-      captchaLoadFailed: false,
-      captchaRequired: false,
-      recaptchaVerified: false,
-      recaptchaResponse: '',
+      // Time trap: when the form appeared. The Worker drops sends that come
+      // less than 3 seconds later (bots). Set in mounted(), reset after each
+      // successful send.
+      startedAt: 0,
+
+      // Turnstile: the token is single-use, so the widget is reset after
+      // every send, success or failure
+      turnstileToken: '',
+      turnstileReady: false,
+      turnstileFailed: false,
+      turnstileRequired: false,
 
       // quoteForm.collapseOptional: whether "Add more details" is open
       detailsOpen: false,
@@ -118,42 +138,40 @@ export default {
     smsPhotosHref () {
       return smsLink(this.site, this.q.smsPhotoBody)
     },
-    // Whether the EmailJS keys are all real (no to-do marker, not empty)
-    emailjsReady () {
-      return emailjsKeysFilled(this.site)
-    },
-    // Local development uses Google's test key; builds use the client's key.
-    // No key at all while EmailJS isn't set up: the form can't send anyway,
-    // so Google's script isn't loaded for nothing.
-    recaptchaSiteKey () {
-      if (!this.emailjsReady) return ''
-      if (process.env.NODE_ENV === 'development') return RECAPTCHA_TEST_KEY
-      return isFilled(this.q.recaptchaSiteKey) ? this.q.recaptchaSiteKey : ''
-    },
-    // Whether the form can really send. A launched build already refuses
-    // unfinished keys (build/site-build.js); this covers preview builds.
-    // When false, the coming-soon notice with Call/Text buttons shows at the
-    // top of the form from the first render, and the submit button is
-    // disabled, so nobody fills in the whole form only to be told at the end
-    // that it can't be sent. The fields stay visible so the client can review
-    // the finished layout.
-    connected () {
-      return this.emailjsReady && !!this.recaptchaSiteKey
+    // Local development uses Cloudflare's test key; builds use the site's key
+    turnstileSiteKey () {
+      if (process.env.NODE_ENV === 'development') return TURNSTILE_TEST_KEY
+      return isFilled(this.q.turnstileSiteKey) ? this.q.turnstileSiteKey : ''
     },
     // "call or text" only when the business takes texts (smsHref set)
     reachVerb () {
       return this.site.smsHref ? 'call or text' : 'call'
     },
+    // Shown when the request never reached the Worker (offline, blocked)
+    networkErrorMessage () {
+      return `We couldn't send that. Please ${this.reachVerb} ${this.site.phoneDisplay}.`
+    },
+    // The error text with the phone number as a tappable link: the Worker's
+    // messages already name the number, so it isn't repeated after them
+    errorParts () {
+      const phone = this.site.phoneDisplay
+      const at = phone ? this.errorMessage.indexOf(phone) : -1
+      if (at < 0) return { before: this.errorMessage, phone: '', after: '' }
+      return {
+        before: this.errorMessage.slice(0, at),
+        phone,
+        after: this.errorMessage.slice(at + phone.length)
+      }
+    },
     sending () {
       return this.status === 'sending'
     },
     submitLabel () {
-      if (!this.connected) return 'Online quotes coming soon'
       return this.sending ? 'Sending…' : (this.q.submitLabel || 'Request My Free Quote')
     },
-    // Optional wording overrides from quoteForm (title, sizeLabel,
-    // comingSoonText; submitLabel is used above). Missing keys keep the
-    // template's quote wording, so existing client sites don't change.
+    // Optional wording overrides from quoteForm (title, sizeLabel;
+    // submitLabel is used above). Missing keys keep the template's quote
+    // wording, so existing client sites don't change.
     formTitle () {
       return this.q.title || 'Get a Free Quote'
     },
@@ -166,11 +184,6 @@ export default {
     // the customer. Missing or true: shown, exactly as before.
     showAddress () {
       return this.q.showAddress !== false
-    },
-    // Replaces the whole first sentence of the coming-soon notice
-    comingSoonText () {
-      return this.q.comingSoonText ||
-        `Online quotes are coming soon — ${this.reachVerb} ${this.site.phoneDisplay} and we'll get right back to you.`
     },
     // Optional quoteForm.phoneOptionalForEmail: true makes the phone number
     // optional when the visitor chooses an email reply (it's still checked
@@ -227,13 +240,6 @@ export default {
   },
 
   watch: {
-    showCaptcha (shown) {
-      if (shown) {
-        this.captchaWait = setTimeout(() => {
-          if (!this.captchaReady) this.captchaLoadFailed = true
-        }, CAPTCHA_LOAD_TIMEOUT)
-      }
-    },
     // Re-check the email (and phone) fields when the preferred contact method changes
     'form.contactMethod' () {
       this.$nextTick(() => {
@@ -262,27 +268,68 @@ export default {
   },
 
   mounted () {
-    // Render reCAPTCHA when the form comes within 600px of the screen
-    if (!this.recaptchaSiteKey) return
-    if ('IntersectionObserver' in window) {
-      this.captchaObserver = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          this.showCaptcha = true
-          this.captchaObserver.disconnect()
-        }
-      }, { rootMargin: '600px 0px' })
-      this.captchaObserver.observe(this.$el)
-    } else {
-      this.showCaptcha = true
-    }
+    this.startedAt = Date.now()
+    this.setupTurnstile()
   },
 
   beforeDestroy () {
-    if (this.captchaObserver) this.captchaObserver.disconnect()
-    clearTimeout(this.captchaWait)
+    this.destroyed = true
+    clearTimeout(this.turnstileWait)
+    if (this.turnstileWidget !== undefined && window.turnstile && window.turnstile.remove) {
+      window.turnstile.remove(this.turnstileWidget)
+    }
   },
 
   methods: {
+    /**
+     * Loads Turnstile and draws the widget above the send button. If the
+     * script doesn't arrive in time, a message offers the phone instead.
+     */
+    setupTurnstile () {
+      if (!this.turnstileSiteKey) return
+      this.turnstileWait = setTimeout(() => {
+        if (!this.turnstileReady) this.turnstileFailed = true
+      }, TURNSTILE_LOAD_TIMEOUT)
+      loadTurnstile()
+        .then(turnstile => {
+          if (this.destroyed || !this.$refs.turnstile) return
+          this.turnstileWidget = turnstile.render(this.$refs.turnstile, {
+            sitekey: this.turnstileSiteKey,
+            // The site is always light; 'auto' would follow a dark-mode
+            // phone and draw a dark box on the cream page
+            theme: 'light',
+            callback: this.onTurnstileToken,
+            'expired-callback': this.onTurnstileExpired,
+            'error-callback': this.onTurnstileError
+          })
+          this.turnstileReady = true
+          this.turnstileFailed = false
+          clearTimeout(this.turnstileWait)
+        })
+        .catch(() => {
+          this.turnstileFailed = true
+        })
+    },
+    onTurnstileToken (token) {
+      this.turnstileToken = token
+      this.turnstileRequired = false
+      this.turnstileFailed = false
+    },
+    onTurnstileExpired () {
+      this.turnstileToken = ''
+    },
+    onTurnstileError () {
+      this.turnstileToken = ''
+      this.turnstileFailed = true
+    },
+    // A token can only be verified once, so every attempt needs a fresh one
+    resetTurnstile () {
+      this.turnstileToken = ''
+      if (this.turnstileWidget !== undefined && window.turnstile) {
+        window.turnstile.reset(this.turnstileWidget)
+      }
+    },
+
     /**
      * The tab's sessionStorage, or null when drafts are off
      * (quoteForm.saveDraft not true) or storage is blocked (some private
@@ -298,7 +345,7 @@ export default {
       }
     },
 
-    /** Saves the visitor's entries (never the honeypot or photos) */
+    /** Saves the visitor's entries (never the honeypot) */
     saveDraft () {
       const store = this.draftStore()
       if (!store) return
@@ -351,70 +398,21 @@ export default {
       if (this.form.phone) this.form.phone = formatPhoneInput(this.form.phone)
     },
 
-    onCaptchaRendered () {
-      this.captchaReady = true
-      this.captchaLoadFailed = false
-    },
-    onCaptchaError () {
-      this.captchaLoadFailed = true
-    },
-    onCaptchaVerified (response) {
-      this.recaptchaVerified = true
-      this.recaptchaResponse = response
-      this.captchaRequired = false
-      this.captchaLoadFailed = false
-    },
-    onCaptchaExpired () {
-      this.recaptchaVerified = false
-      this.recaptchaResponse = ''
-    },
-    // A token can only be verified once, so every attempt needs a fresh tick
-    resetCaptcha () {
-      this.recaptchaVerified = false
-      this.recaptchaResponse = ''
-      if (this.$refs.recaptcha) this.$refs.recaptcha.reset()
-    },
-
     /**
-     * Parameters for the EmailJS template. The names must match the
-     * {{variables}} in the client's EmailJS template (listed in SETUP.md).
-     * @returns {object}
+     * The JSON body for the Worker (see utils/quotePayload.js)
+     * @returns {Object<string, string>}
      */
-    templateParams () {
-      const f = this.form
-      const params = {
-        from_name: f.name.trim(),
-        reply_to: f.email.trim(),
-        phone_number: f.phone,
-        preferred_contact: f.contactMethod,
-        city: f.city,
-        address: f.address.trim() || 'Not given',
-        project_type: f.projectType,
-        project_size: f.projectSize || 'Not given',
-        timeline: f.timeline || 'Not given',
-        message: f.message.trim() || 'No details given',
-        photo_count: String(this.photos.length),
-        // Added for templates that lay the email out themselves: the phone
-        // under a shorter name, when and where the request was sent, and
-        // every other filled field as a ready-made, escaped HTML table
-        // (insert it with triple braces: {{{details_html}}}). Templates that
-        // use the params above are unaffected.
-        phone: f.phone,
-        submitted_at: submittedAt(new Date()),
-        page_url: window.location.href,
-        details_html: detailsHtml(f, this.site),
-        'g-recaptcha-response': this.recaptchaResponse
-      }
-      // Photos as Base64 data URLs: EmailJS "variable attachments" named
-      // photo_1 ... photo_N in the template's Attachments tab
-      this.photos.forEach((photo, index) => {
-        params[`photo_${index + 1}`] = photo.dataUrl
+    payload () {
+      return quotePayload(this.form, {
+        clientId: this.q.formsClientId,
+        startedAt: this.startedAt,
+        token: this.turnstileToken
       })
-      return params
     },
 
     /**
-     * Shows the error state with the phone number as a fallback
+     * Shows the error state; the message is the Worker's own wording
+     * (written for visitors) or the network-failure message
      * @param {string} message
      */
     showError (message) {
@@ -426,16 +424,6 @@ export default {
     },
 
     async submit () {
-      // Preview site without a working backend. The submit button is
-      // disabled, which also blocks pressing Enter in a field, so this is
-      // only a safety net (e.g. a script submitting the form): EmailJS is
-      // never called (main.js doesn't even initialise it without real keys),
-      // and focus goes to the notice that says to call or text instead.
-      if (!this.connected) {
-        if (this.$refs.comingSoonBox) this.$refs.comingSoonBox.focus()
-        return
-      }
-
       // Validate every field; move focus to the first that needs fixing.
       // A field tucked inside the closed optional-details toggle can't take
       // focus, so the toggle opens first.
@@ -452,60 +440,44 @@ export default {
         return
       }
 
-      // Honeypot filled: almost certainly a bot. Pretend it worked so the
-      // bot learns nothing, but send nothing.
-      if (this.form.website) {
-        this.finishSuccess()
+      if (!this.turnstileToken) {
+        this.turnstileRequired = true
         return
-      }
-
-      if (!this.recaptchaVerified) {
-        this.captchaRequired = true
-        return
-      }
-
-      const params = this.templateParams()
-
-      // Refuse an oversized request ourselves with a helpful message rather
-      // than letting EmailJS reject it with a generic error
-      if (this.photos.length) {
-        const size = requestBytes({
-          service_id: this.q.emailjsServiceId,
-          template_id: this.q.emailjsTemplateId,
-          user_id: this.q.emailjsPublicKey,
-          template_params: params
-        })
-        if (size > this.q.maxRequestBytes) {
-          const textIt = this.site.smsHref ? ` or text them to us at ${this.site.phoneDisplay}` : ''
-          this.showError(`Too many or too large photos to send together. Remove one${textIt}.`)
-          return
-        }
       }
 
       this.status = 'sending'
       this.errorMessage = ''
+      let response
+      let data = null
       try {
-        const response = await emailjs.send(
-          this.q.emailjsServiceId,
-          this.q.emailjsTemplateId,
-          params,
-          { publicKey: this.q.emailjsPublicKey }
-        )
-        if (response && response.status === 200) {
-          this.finishSuccess()
-        } else {
-          throw response
+        response = await fetch(this.q.formsEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.payload())
+        })
+        try {
+          data = await response.json()
+        } catch (error) {
+          data = null
         }
       } catch (error) {
+        // Never reached the Worker: offline, blocked or a DNS problem
         /* eslint-disable-next-line no-console */
-        console.error('EmailJS error:', error)
-        // 429 comes from the rate limit in main.js: this browser just sent one
-        const message = error && error.status === 429
-          ? 'Please wait a few seconds before sending another request.'
-          : `Sorry, your request didn't go through. Please call or text ${this.site.phoneDisplay} instead.`
-        this.resetCaptcha()
-        this.showError(message)
+        console.error('Form send failed:', error)
+        this.resetTurnstile()
+        this.showError(this.networkErrorMessage)
+        return
       }
+
+      this.resetTurnstile()
+      if (response.ok && data && data.ok === true) {
+        this.finishSuccess()
+        return
+      }
+      // The Worker's error text is written for the visitor; anything else
+      // (an HTML error page, an empty body) gets the call-or-text message
+      const workerError = data && typeof data.error === 'string' ? data.error.trim() : ''
+      this.showError(workerError || this.networkErrorMessage)
     },
 
     /**
@@ -514,13 +486,13 @@ export default {
     finishSuccess () {
       this.status = 'success'
       this.form = freshForm(this.site)
-      this.photos = []
       this.detailsOpen = false
+      // A new request starts a new time-trap clock
+      this.startedAt = Date.now()
       // Sent: nothing to restore any more (the watcher above re-saves the
       // empty form first, so the stored copy is removed after it)
       this.$nextTick(() => this.clearDraft())
       if (this.$refs.form) this.$refs.form.resetValidation()
-      this.resetCaptcha()
       // Move focus to the confirmation so keyboard and screen reader users
       // hear it, and scroll it into view on phones
       this.$nextTick(() => {
@@ -625,15 +597,6 @@ export default {
   border-left: 5px solid #B3261E;
 }
 
-/* "Coming soon" on preview sites: theme colours (text on background is
-   contrast-checked by check-site.ps1), accent edge so it reads as a note,
-   not an error */
-.notice--info {
-  background-color: var(--color-background);
-  color: var(--color-text);
-  border-left: 5px solid var(--color-accent);
-}
-
 .notice--success {
   background-color: #EAF4EA;
   color: #1B4D1F;
@@ -648,23 +611,18 @@ export default {
   font-weight: 700;
 }
 
-.notice__text {
-  margin: 0 0 12px;
-}
-
-.notice__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .notice h3 {
   color: inherit;
   font-size: 1.4rem;
   margin: 0 0 8px;
 }
 
-.captcha-help {
+/* The Turnstile widget sits above the send button */
+.turnstile {
+  min-height: 65px;
+}
+
+.turnstile-help {
   color: #B3261E;
   font-weight: 600;
   margin: 8px 0 0;
@@ -679,19 +637,6 @@ export default {
   flex-direction: column;
   gap: 12px;
   align-items: center;
-}
-
-/* Disabled "Online quotes coming soon" button. The usual disabled look
-   (60% opacity) would drop its text below readable contrast, and here the
-   label is the explanation, so it stays fully opaque in muted text (checked
-   at 4.5:1 on surface and background) with a dashed edge that reads as
-   "not available" rather than as a button to press. */
-.v-application .btn--waiting,
-.v-application .btn--waiting[disabled] {
-  opacity: 1;
-  background-color: transparent;
-  color: var(--color-muted);
-  border: 2px dashed var(--color-muted);
 }
 
 .privacy {
@@ -756,14 +701,6 @@ export default {
 .more__fields {
   padding-top: 12px;
 }
-
-/* Small phones: Google's widget is a fixed 304px, so scale it to fit */
-@media (max-width: 360px) {
-  .captcha {
-    transform: scale(0.88);
-    transform-origin: left top;
-  }
-}
 </style>
 
 <template>
@@ -823,33 +760,8 @@ export default {
             role="alert"
             tabindex="-1"
           >
-            {{ errorMessage }}
-            <a :href="site.phoneHref">{{ site.phoneDisplay }}</a>
-          </div>
-
-          <!-- PREVIEW without EmailJS keys: shown from the first render, at
-               the top of the form, so visitors know before they start typing.
-               role="status" (not "alert"): it's information, not an error.
-               The Call/Text buttons are the real way to reach the business
-               until the form is connected. -->
-          <div
-            v-if="!connected"
-            ref="comingSoonBox"
-            class="notice notice--info"
-            role="status"
-            tabindex="-1"
-          >
-            <p class="notice__text">{{ comingSoonText }}</p>
-            <div class="notice__actions">
-              <a class="btn btn--primary" :href="site.phoneHref">
-                <span class="mdi mdi-phone" aria-hidden="true"></span>
-                Call {{ site.phoneDisplay }}
-              </a>
-              <a v-if="site.smsHref" class="btn btn--outline" :href="site.smsHref">
-                <span class="mdi mdi-message-text" aria-hidden="true"></span>
-                {{ text.textUs }}
-              </a>
-            </div>
+            <!-- The message already names the number; it becomes the link -->
+            {{ errorParts.before }}<a v-if="errorParts.phone" :href="site.phoneHref">{{ errorParts.phone }}</a>{{ errorParts.after }}
           </div>
 
           <p class="required-note muted">Fields marked * are required.</p>
@@ -1059,16 +971,8 @@ export default {
             </div>
           </details>
 
-          <!-- Photos: attached in the browser ('emailjs') or texted ('sms') -->
-          <PhotoPicker
-            v-if="mode === 'emailjs'"
-            v-model="photos"
-            :max-photos="q.maxPhotos"
-            :max-edge="q.photoMaxEdge"
-            :quality="q.photoQuality"
-            :disabled="sending"
-          />
-          <div v-else-if="mode === 'sms'" class="sms-photos">
+          <!-- Photos are texted ('sms'); the form never uploads files -->
+          <div v-if="mode === 'sms'" class="sms-photos">
             <p>Have photos? Text them straight to us; it's the quickest way to get an accurate quote.</p>
             <a class="btn btn--outline" :href="smsPhotosHref">
               <span class="mdi mdi-camera" aria-hidden="true"></span>
@@ -1076,44 +980,35 @@ export default {
             </a>
           </div>
 
-          <!-- Honeypot (see .hp): hidden from people and screen readers -->
+          <!-- Honeypot (see .hp): hidden from people and screen readers. The
+               Worker drops any request where website_url isn't empty. -->
           <div class="hp" aria-hidden="true">
             <label for="quote-website">Leave this field empty</label>
-            <input id="quote-website" v-model="form.website" type="text" name="website" tabindex="-1" autocomplete="off">
+            <input id="quote-website" v-model="form.website" type="text" name="website_url" tabindex="-1" autocomplete="off">
           </div>
 
-          <div v-if="recaptchaSiteKey" class="mb-4">
-            <vue-recaptcha
-              v-if="showCaptcha"
-              ref="recaptcha"
-              class="captcha"
-              :sitekey="recaptchaSiteKey"
-              @render="onCaptchaRendered"
-              @verify="onCaptchaVerified"
-              @expired="onCaptchaExpired"
-              @error="onCaptchaError"
-            />
-            <p v-if="captchaRequired" class="captcha-help" role="alert">
-              Please tick "I'm not a robot" before sending.
+          <!-- Turnstile spam check, drawn by turnstile.render() in mounted() -->
+          <div v-if="turnstileSiteKey" class="mb-4">
+            <div ref="turnstile" class="turnstile"></div>
+            <p v-if="turnstileRequired" class="turnstile-help" role="alert">
+              Please complete the "Verify you are human" check above before sending.
             </p>
-            <p v-if="captchaLoadFailed" class="captcha-help" role="alert">
+            <p v-if="turnstileFailed" class="turnstile-help" role="alert">
               The spam check couldn't load, so the form can't be sent right now.
-              Please call <a :href="site.phoneHref">{{ site.phoneDisplay }}</a>.
+              Please {{ reachVerb }} <a :href="site.phoneHref">{{ site.phoneDisplay }}</a>.
             </p>
           </div>
 
           <div class="actions">
             <!-- Optional (quoteForm.reassurance): what happens after sending -->
             <p v-if="reassurance" class="reassurance">{{ reassurance }}</p>
-            <!-- Disabled on a preview site that can't send yet; the label
-                 says why, and the notice at the top gives the alternative -->
             <button
               type="submit"
-              :class="['btn', 'btn--lg', 'btn--block', connected ? 'btn--accent' : 'btn--waiting']"
-              :disabled="sending || !connected"
+              class="btn btn--lg btn--block btn--accent"
+              :disabled="sending"
               :aria-busy="sending ? 'true' : 'false'"
             >
-              <span :class="['mdi', sending ? 'mdi-loading mdi-spin' : connected ? 'mdi-send' : 'mdi-clock-outline']" aria-hidden="true"></span>
+              <span :class="['mdi', sending ? 'mdi-loading mdi-spin' : 'mdi-send']" aria-hidden="true"></span>
               {{ submitLabel }}
             </button>
             <p class="sr-only" aria-live="polite">{{ sending ? 'Sending your request' : '' }}</p>

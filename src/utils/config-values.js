@@ -57,16 +57,4 @@ function isLaunchReady (site) {
   return !!site && site.launchReady === true
 }
 
-/**
- * Whether the quote form's EmailJS keys are all real values. While any is
- * empty or still marked unfinished, the page never calls EmailJS and the
- * form tells visitors to call or text instead.
- * @param {object} site
- * @returns {boolean}
- */
-function emailjsKeysFilled (site) {
-  const q = (site && site.quoteForm) || {}
-  return ['emailjsPublicKey', 'emailjsServiceId', 'emailjsTemplateId'].every(key => isFilled(q[key]))
-}
-
-module.exports = { MARKER_RE, isFilled, isUsableUrl, splitCity, isLaunchReady, emailjsKeysFilled }
+module.exports = { MARKER_RE, isFilled, isUsableUrl, splitCity, isLaunchReady }

@@ -101,9 +101,9 @@ Per review: exact text, name as "First L.", source, stars:
 - Project sizes (or `none`): [ ]
 - "When do you need it" options (or keep the template's): [ ]
 - Success message: [ ]
-- Photo mode (`off` / `sms` / `emailjs`): [ ]
-- EmailJS public key / service ID / template ID: [ ] (or "not yet", which leaves them as TODO)
-- reCAPTCHA site key: [ ] (the shared `nizar22.github.io` key unless a custom domain)
+- Photo mode (`off` / `sms`): [ ]
+- mbs-forms client id (its `id` in the Worker's `clients.js`): [ ]
+- Turnstile site key: [ ] (the shared MBS client forms widget; add the client's hostname to it)
 
 ## Theme
 

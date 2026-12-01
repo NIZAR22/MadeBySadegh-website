@@ -4,6 +4,8 @@ Component changes made here that are meant to go back into `NIZAR22/nizar-starte
 
 All of the keys are tested both ways (key present / key missing) in `tests/unit/components/OptionalKeys.spec.js`. The template's existing tests pass unchanged.
 
+**The quote form's switch to the mbs-forms Worker is listed separately, in [TEMPLATE-NOTES.md](TEMPLATE-NOTES.md).** It isn't an optional key: it replaces how the form sends, so it is ported as one change. Rows below that mention the form's old send path were updated to match.
+
 ## Files to copy into the template
 
 - `src/components/GallerySection.vue`
@@ -12,11 +14,11 @@ All of the keys are tested both ways (key present / key missing) in `tests/unit/
 - `src/components/ServicesSection.vue`
 - `src/components/SiteFooter.vue`
 - `build/site-build.js` (llms.txt service-area line only)
-- `src/utils/quoteEmail.js` (new)
+- `src/utils/quotePayload.js` (new; see TEMPLATE-NOTES.md)
 - `tests/unit/components/OptionalKeys.spec.js` (new)
-- `tests/unit/utils/quoteEmail.spec.js` (new)
-- `tests/unit/components/QuoteForm.spec.js` (one test added)
-- `tests/unit/build/site-build.spec.js` (two tests added)
+- `tests/unit/utils/quotePayload.spec.js` (new; see TEMPLATE-NOTES.md)
+- `tests/unit/components/QuoteForm.spec.js` (rewritten; see TEMPLATE-NOTES.md)
+- `tests/unit/build/site-build.spec.js` (two tests added; the form-key guard tests removed, see TEMPLATE-NOTES.md)
 
 None of them read anything specific to this site.
 
@@ -33,10 +35,9 @@ None of them read anything specific to this site.
 | HeroSection.vue | `hero.image` empty | ⚠ **Changed:** the black overlay used to render even with no photo, turning the primary colour almost black | The overlay only renders over a photo; with no photo the hero is the true primary colour | Plain brand-colour heroes. Sites with a photo are unchanged. |
 | HeroSection.vue | `hero.pattern` | No pattern | A decorative `<img>` covering the hero behind the text (`alt=""`, `aria-hidden`, no pointer events). Keep the asset itself subtle; the component adds no opacity. | Brand motif without a photo |
 | QuoteForm.vue | `quoteForm.title` | "Get a Free Quote" | Section heading | Non-quote businesses |
-| QuoteForm.vue | `quoteForm.submitLabel` | "Request My Free Quote" | Submit button text while the form is connected. "Sending…" and the disabled preview label "Online quotes coming soon" are unchanged. | Same |
-| QuoteForm.vue | `quoteForm.sizeLabel` | "Project size" | Label of the `projectSizes` field. " (optional)" is always appended, as on the other optional fields. The EmailJS variable is still `project_size`. | Use the field for budget |
-| QuoteForm.vue | `quoteForm.comingSoonText` | "Online quotes are coming soon — call or text (phone) and we'll get right back to you." | Replaces that sentence in the preview notice. The notice's Call/Text buttons stay. | Mention email, or other wording |
-| QuoteForm.vue | `quoteForm.showAddress` | `true`: "Street address (optional)" field beside City | Only an explicit `false` hides the field, and City then takes the full row (no empty half column). The EmailJS `address` param is still sent, as "Not given", and `details_html` skips the empty field. | Web and automation work never needs the customer's street |
+| QuoteForm.vue | `quoteForm.submitLabel` | "Request My Free Quote" | Submit button text. "Sending…" is unchanged. | Same |
+| QuoteForm.vue | `quoteForm.sizeLabel` | "Project size" | Label of the `projectSizes` field. " (optional)" is always appended, as on the other optional fields. The form still sends it as `project_size`. | Use the field for budget |
+| QuoteForm.vue | `quoteForm.showAddress` | `true`: "Street address (optional)" field beside City | Only an explicit `false` hides the field, and City then takes the full row (no empty half column). The form still sends `address`, empty, and the lead email leaves empty fields out. | Web and automation work never needs the customer's street |
 | ServicesSection.vue | `services.maxColumns` | Cards at least 280px wide, as many per row as fit (4 cards in a 1160px container wrap 3 + 1) | A whole number of 1 or more: never more than that many cards per row, and cards may shrink to 240px so that many fit. Below that, rows wrap as usual (one card per row on phones). Any other value (0, 2.5, "4") is ignored. | Avoid a lone card on the last row. This site uses `2`: four cards in a row at 1280px left a ~155px text column. |
 | SiteFooter.vue | `footerLogo` `{ src, alt? }` | No image in the footer | 96×96 image above the business name in the first column. `alt` defaults to `''` because the name is printed right below it. Use a version of the logo made for dark backgrounds. | Brand badge in the footer |
 
@@ -119,20 +120,7 @@ These change every site built from the template, on purpose: each fixes an acces
 | 17 | `theme.css` | `text-wrap: balance` on h1–h4 and `text-wrap: pretty` on paragraphs, list items and captions. |
 | 18 | `HeroSection.vue` | At 600px and below, the hero trust points stack one per line with no bullets, so no bullet is left hanging at a line end. |
 
-## Extra EmailJS params (QuoteForm.vue + `src/utils/quoteEmail.js`)
-
-Not a config key: the form now sends four more params **in addition to** the existing ones (`phone_number`, `preferred_contact`, `city`, `address`, `project_size`, `timeline`, `message`, … are all still sent, unchanged), so existing client templates keep working.
-
-| Param | Value |
-|---|---|
-| `phone` | Same as `phone_number` |
-| `submitted_at` | Send time in Eastern time, e.g. `Nov 25, 2026 3:42 PM ET` (DST-aware). The zone is a default argument of `submittedAt()`; make it a config key if a client outside ET ever needs it. |
-| `page_url` | `window.location.href` |
-| `details_html` | An inline-styled HTML table of every **filled** field that has no param of its own (name, phone, email and project type do). Every value and label is HTML-escaped and line breaks become `<br>`, because the template inserts it with triple braces: `{{{details_html}}}`. |
-
-The table is built from `QUOTE_FIELDS` in `quoteEmail.js`, which is also where the form's empty values now come from. To add a form field: add its entry there and its input in `QuoteForm.vue`; it then appears in the email with no template change.
-
-## llms.txt service-area line (`build/site-build.js`)
+$1 (`build/site-build.js`)
 
 Not a config key. `llmsTxt()` prints `<serviceAreaSummary>: <towns>.`. A summary written as a sentence ending in a full stop used to come out as `…County.: Palm Bay, …`; that one trailing full stop is now dropped before the colon. Summaries without a final full stop (the template's style, e.g. `Serving Sangamon County`) produce exactly the same line as before. Tested both ways in `tests/unit/build/site-build.spec.js`.
 
@@ -145,8 +133,7 @@ Not a config key. `llmsTxt()` prints `<serviceAreaSummary>: <towns>.`. A summary
 
 ## Not changed, possible later
 
-- **Disabled-button label in preview** ("Online quotes coming soon") is still fixed wording. (The quote lead and success line are now `ui.text` keys.)
-- **Other fixed "we/us" strings** not rendered on this site and so not given `ui.text` keys yet: the hero's default "Text Us" button, "Connect With Us" / "Visit Us on Facebook", "Follow Us" in the footer, and the photo-size error "text them to us".
+- **Other fixed "we/us" strings** not rendered on this site and so not given `ui.text` keys yet: the hero's default "Text Us" button, "Connect With Us" / "Visit Us on Facebook", "Follow Us" in the footer.
 - **Pricing module** (`pricing` list of packages): skipped for now.
 
 ## Porting checklist

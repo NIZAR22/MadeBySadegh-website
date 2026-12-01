@@ -111,8 +111,7 @@ function renderedSections () {
     const wrapper = mount(sections[name], {
       localVue,
       vuetify: new Vuetify(),
-      propsData: { site: SITE },
-      stubs: { VueRecaptcha: true, PhotoPicker: true }
+      propsData: { site: SITE }
     })
     texts[name] = wrapper.html()
     wrapper.destroy()

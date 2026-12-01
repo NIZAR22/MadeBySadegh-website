@@ -32,7 +32,7 @@ Three things, all confirmed by the owner:
 - **No portfolio section for now.** The gallery module is off and there are no `projects` entries in `site-config.js`.
 - Built from the private template `NIZAR22/nizar-starter-site` (Vue 2.7, Vuetify 2.6). All business content lives in `site-config.js`.
 - Hosted on GitHub Pages at https://madebysadegh.work.
-- Quote requests go out through EmailJS, protected by reCAPTCHA v2. The owner gets a notification and the customer gets an auto-reply.
+- Quote requests go to the mbs-forms Cloudflare Worker (private repo `NIZAR22/mbs-forms`), protected by Turnstile, a honeypot and a time trap. The owner gets a notification from website@madebysadegh.work and the customer gets an auto-reply.
 
 ## Capabilities and Constraints
 

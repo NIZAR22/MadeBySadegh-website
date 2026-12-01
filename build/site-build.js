@@ -430,41 +430,6 @@ function isTemplateRepo () {
   }
 }
 
-/**
- * Names of quote-form keys that are still unfinished. A production build
- * with any of these would publish a form that can't send.
- * @param {object} site
- * @returns {string[]}
- */
-function missingFormKeys (site) {
-  if (!site.modules.quoteForm) return []
-  const keys = ['emailjsPublicKey', 'emailjsServiceId', 'emailjsTemplateId', 'recaptchaSiteKey']
-  return keys.filter(key => !isFilled(site.quoteForm[key])).map(key => `quoteForm.${key}`)
-}
-
-/**
- * Stops a production build whose form keys are unfinished, but only once the
- * site is marked launchReady. A preview build (launchReady false) is let
- * through: the form then shows a "coming soon, call or text" notice from the
- * start and disables its submit button (QuoteForm.vue), so a preview never
- * shows a broken form. The
- * template repo is always let through, since its keys are placeholders on
- * purpose.
- * @param {object} site
- * @param {{ template?: boolean }} [options] - template defaults to isTemplateRepo()
- */
-function assertFormKeys (site, options = {}) {
-  if (!isLaunchReady(site)) return
-  const template = options.template !== undefined ? options.template : isTemplateRepo()
-  const missing = missingFormKeys(site)
-  if (missing.length && !template) {
-    throw new Error(
-      `site-config.js: launchReady is true but ${missing.join(', ')} still need real values, so the quote form couldn't send. ` +
-      'See SETUP.md, or set launchReady: false to publish as a preview.'
-    )
-  }
-}
-
 module.exports = {
   MARKER_RE,
   isFilled,
@@ -486,7 +451,5 @@ module.exports = {
   llmsTxt,
   searchEngineFiles,
   isLaunchReady,
-  isTemplateRepo,
-  missingFormKeys,
-  assertFormKeys
+  isTemplateRepo
 }

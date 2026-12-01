@@ -71,7 +71,7 @@ Placeholder images carry a hidden marker, so the check fails until they're repla
 
 ## 5. Quote form backend
 
-Follow **[SETUP.md](SETUP.md) §1** (EmailJS account, template, keys, reCAPTCHA, domain restriction, test). Pick the photo mode in §2: `'sms'` is free; `'emailjs'` needs EmailJS Professional.
+Follow **[SETUP.md](SETUP.md) §1**: add the client to the mbs-forms Worker's `clients.js`, add their hostname to the Turnstile widget, and fill in `formsEndpoint`, `formsClientId` and `turnstileSiteKey`. Pick the photo mode in §2 (`'off'` or `'sms'`, both free).
 
 ## 6. Run the checks
 
@@ -92,7 +92,7 @@ The client can see the real site at its real address before everything is finish
 3. Merge to `main` and push. Then: **Settings → Pages → Build and deployment → Source: GitHub Actions.** The site goes live at `https://nizar22.github.io/<Client>-website/`.
 4. What a preview does automatically:
    - It's kept out of search engines: a `noindex, nofollow` meta tag, a robots.txt with `Disallow: /`, and no JSON-LD, sitemap.xml or llms.txt.
-   - If the EmailJS keys aren't set up yet, the top of the form says "Online quotes are coming soon — call or text [phone] and we'll get right back to you.", with Call and Text buttons, as soon as the page loads. The fields stay visible so the client can review them, but the submit button is disabled and reads "Online quotes coming soon". Nothing is sent.
+   - The form is live from the start; it sends through the mbs-forms Worker once the client is in `clients.js` (step 5).
 5. Send the client the link and collect their changes.
 
 ## 8. Launch
@@ -100,9 +100,9 @@ The client can see the real site at its real address before everything is finish
 Once the client approves:
 
 - [ ] Replace every remaining `TODO`/`PLACEHOLDER` value and placeholder image.
-- [ ] Set up the real EmailJS and reCAPTCHA keys (step 5).
+- [ ] Add the client to the mbs-forms Worker and fill in the quote-form settings (step 5).
 - [ ] Set `launchReady: true` (and `showPreviewBadge` back to `false`).
-- [ ] Run `npm run check`. It must say `PASSED in LAUNCH mode`. Every marker, placeholder image and unfinished form key now **fails**, and the build itself stops on unfinished form keys.
+- [ ] Run `npm run check`. It must say `PASSED in LAUNCH mode`. Every marker, placeholder image and unfinished form setting now **fails**.
 - [ ] Push to `main`. The deploy removes `noindex`, publishes the JSON-LD, sitemap.xml and llms.txt, and allows crawling.
 - [ ] Send one test quote request through the live form.
 

@@ -309,7 +309,7 @@
       },
       {
         "name": "The Email Exception Rule",
-        "body": "HTML emails (the EmailJS quote notification table) use Arial 14px, because mail apps only have web-safe fonts, with grey labels (#5B616B) and navy values (#0F2A44). Arial and that grey appear nowhere on the site itself.",
+        "body": "HTML emails (the lead alert and auto-reply, built by the mbs-forms Worker, not by this site) use Arial, because mail apps only have web-safe fonts. Arial appears nowhere on the site itself.",
         "section": "typography"
       },
       {

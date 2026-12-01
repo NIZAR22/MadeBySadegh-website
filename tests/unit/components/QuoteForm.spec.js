@@ -1,18 +1,9 @@
 import { mount, createLocalVue } from '@vue/test-utils'
 import Vuetify from 'vuetify'
-import emailjs from '@emailjs/browser'
 import QuoteForm from '@/components/QuoteForm.vue'
 import { makeSite } from '../fixtures/site'
 
 const localVue = createLocalVue()
-
-// Stand-in for Google's reCAPTCHA widget: renders nothing and records resets
-const recaptchaReset = jest.fn()
-const RecaptchaStub = {
-  name: 'VueRecaptcha',
-  render: h => h('div'),
-  methods: { reset: recaptchaReset }
-}
 
 const validForm = {
   name: 'Test User',
@@ -31,314 +22,331 @@ const validForm = {
 // Let awaited promises settle
 const flushPromises = () => new Promise(resolve => setTimeout(resolve))
 
+// A fetch() response from the Worker
+const reply = (status, body) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  json: () => (body === undefined ? Promise.reject(new SyntaxError('not JSON')) : Promise.resolve(body))
+})
+
+// Stand-in for Cloudflare's Turnstile API: records the render options so a
+// test can "solve" the check by calling the callback
+let turnstileOptions
+const turnstileMock = () => ({
+  render: jest.fn((el, options) => { turnstileOptions = options; return 'widget-1' }),
+  reset: jest.fn(),
+  remove: jest.fn()
+})
+
+const MOUNTED_AT = 1700000000000
+
 describe('QuoteForm.vue', () => {
+  let wrapper
+
   beforeEach(() => {
     jest.clearAllMocks()
-    emailjs.send.mockResolvedValue({ status: 200 })
+    turnstileOptions = null
+    window.turnstile = turnstileMock()
+    global.fetch = jest.fn().mockResolvedValue(reply(200, { ok: true }))
+    jest.spyOn(Date, 'now').mockReturnValue(MOUNTED_AT)
   })
 
-  const mountForm = site => mount(QuoteForm, {
-    localVue,
-    vuetify: new Vuetify(),
-    propsData: { site: site || makeSite() },
-    stubs: { VueRecaptcha: RecaptchaStub, PhotoPicker: true },
-    attachTo: document.body
+  afterEach(() => {
+    if (wrapper) wrapper.destroy()
+    wrapper = null
+    jest.restoreAllMocks()
+    delete window.turnstile
+    delete global.fetch
   })
 
-  const fillAndTick = async (wrapper, form = {}) => {
-    await wrapper.setData({ form: { ...validForm, ...form } })
-    wrapper.vm.onCaptchaVerified('token-123')
+  const mountForm = async site => {
+    wrapper = mount(QuoteForm, {
+      localVue,
+      vuetify: new Vuetify(),
+      propsData: { site: site || makeSite() },
+      attachTo: document.body
+    })
+    await flushPromises()
+    return wrapper
   }
 
-  const submit = async wrapper => {
-    await wrapper.find('form').trigger('submit')
+  // Fills the form and passes the Turnstile check
+  const fillAndVerify = async (w, form = {}) => {
+    await w.setData({ form: { ...validForm, ...form } })
+    turnstileOptions.callback('token-123')
+  }
+
+  const submit = async w => {
+    await w.find('form').trigger('submit')
     await flushPromises()
   }
 
+  const sentBody = (call = 0) => JSON.parse(global.fetch.mock.calls[call][1].body)
+
   describe('fields from config', () => {
-    it('offers the service-area cities plus Other', () => {
-      expect(mountForm().vm.cityOptions).toEqual(['Springfield', 'Riverton', 'Other'])
+    it('offers the service-area cities plus Other', async () => {
+      expect((await mountForm()).vm.cityOptions).toEqual(['Springfield', 'Riverton', 'Other'])
     })
 
-    it('hides the project-size and timing fields when their lists are empty', () => {
-      const wrapper = mountForm(makeSite({ quoteForm: { projectSizes: [], timelines: [] } }))
-      const text = wrapper.text()
+    it('hides the project-size and timing fields when their lists are empty', async () => {
+      const w = await mountForm(makeSite({ quoteForm: { projectSizes: [], timelines: [] } }))
+      const text = w.text()
       expect(text).not.toContain('Project size')
       expect(text).not.toContain('When do you need it done?')
     })
 
-    it('has a label for every visible field', () => {
-      const wrapper = mountForm()
-      wrapper.findAll('input:not([type="hidden"]):not([tabindex="-1"]), textarea').wrappers.forEach(input => {
+    it('has a label for every visible field', async () => {
+      const w = await mountForm()
+      w.findAll('input:not([type="hidden"]):not([tabindex="-1"]), textarea').wrappers.forEach(input => {
         const id = input.attributes('id')
         if (input.attributes('type') === 'radio') return // labelled by v-radio's own <label for>
-        expect(wrapper.find(`label[for="${id}"]`).exists()).toBe(true)
+        expect(w.find(`label[for="${id}"]`).exists()).toBe(true)
       })
+    })
+
+    it('has no file input: the form never uploads files', async () => {
+      expect((await mountForm()).find('input[type="file"]').exists()).toBe(false)
+    })
+
+    it('is live from the start: the send button is enabled', async () => {
+      const button = (await mountForm()).find('button[type="submit"]')
+      expect(button.attributes('disabled')).toBeUndefined()
+      expect(button.text()).toBe('Request My Free Quote')
+    })
+  })
+
+  describe('Turnstile', () => {
+    it('renders the widget in mounted() with the site key from config', async () => {
+      const w = await mountForm()
+      expect(window.turnstile.render).toHaveBeenCalledTimes(1)
+      const [el, options] = window.turnstile.render.mock.calls[0]
+      expect(el).toBe(w.find('.turnstile').element)
+      expect(options.sitekey).toBe('site_key_test')
+      expect(options.theme).toBe('light')
+      expect(typeof options.callback).toBe('function')
+    })
+
+    it('loads the explicit-render script when Turnstile is not on the page yet', async () => {
+      delete window.turnstile
+      await mountForm()
+      const script = [...document.head.querySelectorAll('script')]
+        .find(s => s.src === 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit')
+      expect(script).toBeDefined()
+    })
+
+    it('keeps the token in state', async () => {
+      const w = await mountForm()
+      turnstileOptions.callback('token-abc')
+      expect(w.vm.turnstileToken).toBe('token-abc')
+      turnstileOptions['expired-callback']()
+      expect(w.vm.turnstileToken).toBe('')
+    })
+
+    it('asks for the check before sending, and sends nothing without a token', async () => {
+      const w = await mountForm()
+      await w.setData({ form: { ...validForm } })
+      await submit(w)
+
+      expect(global.fetch).not.toHaveBeenCalled()
+      expect(w.text()).toContain('Please complete the "Verify you are human" check')
     })
   })
 
   describe('sending', () => {
-    it('sends every field to EmailJS with the keys from config', async () => {
-      const wrapper = mountForm()
-      await fillAndTick(wrapper)
-      await submit(wrapper)
+    it('posts a flat JSON object of strings to the endpoint from config', async () => {
+      const w = await mountForm()
+      await fillAndVerify(w)
+      await submit(w)
 
-      expect(emailjs.send).toHaveBeenCalledWith(
-        'service_test',
-        'template_test',
-        expect.objectContaining({
-          from_name: 'Test User',
-          phone_number: '(555) 010-0123',
-          preferred_contact: 'Text',
-          city: 'Riverton',
-          address: 'Not given',
-          project_type: 'Flooring',
-          project_size: 'Small',
-          timeline: 'Not given',
-          'g-recaptcha-response': 'token-123'
-        }),
-        { publicKey: 'pk_test' }
-      )
+      expect(global.fetch).toHaveBeenCalledTimes(1)
+      const [url, options] = global.fetch.mock.calls[0]
+      expect(url).toBe('https://forms.example.com/submit')
+      expect(options.method).toBe('POST')
+      expect(options.headers).toEqual({ 'Content-Type': 'application/json' })
+      const body = sentBody()
+      expect(body).toEqual({
+        client_id: 'test-client',
+        started_at: String(MOUNTED_AT),
+        website_url: '',
+        'cf-turnstile-response': 'token-123',
+        name: 'Test User',
+        phone: '(555) 010-0123',
+        email: 'test@example.com',
+        preferred_contact: 'Text',
+        city: 'Riverton',
+        address: '',
+        project_type: 'Flooring',
+        project_size: 'Small',
+        timeline: '',
+        message: 'Kitchen floor, about 200 sq ft'
+      })
+      Object.values(body).forEach(value => expect(typeof value).toBe('string'))
     })
 
-    it('also sends phone, submitted_at, page_url and the escaped details table', async () => {
-      const wrapper = mountForm()
-      await fillAndTick(wrapper, { message: 'Fix <this> & that' })
-      await submit(wrapper)
+    it('sets started_at when the form mounts and resets it after a successful send', async () => {
+      const w = await mountForm()
+      expect(w.vm.startedAt).toBe(MOUNTED_AT)
 
-      const params = emailjs.send.mock.calls[0][2]
-      expect(params.reply_to).toBe('test@example.com')
-      expect(params.phone).toBe('(555) 010-0123')
-      expect(params.project_type).toBe('Flooring')
-      expect(params.submitted_at).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{4} \d{1,2}:\d{2} [AP]M ET$/)
-      expect(params.page_url).toBe(window.location.href)
-      expect(params.details_html).toContain('Fix &lt;this&gt; &amp; that')
-      expect(params.details_html).toContain('Riverton')
-      // empty fields are left out of the table
-      expect(params.details_html).not.toContain('Street address')
+      Date.now.mockReturnValue(MOUNTED_AT + 60000)
+      await fillAndVerify(w)
+      await submit(w)
+      expect(sentBody().started_at).toBe(String(MOUNTED_AT))
+      expect(w.vm.startedAt).toBe(MOUNTED_AT + 60000)
     })
 
     it('shows the success message with the phone number as a backup', async () => {
-      const wrapper = mountForm()
-      await fillAndTick(wrapper)
-      await submit(wrapper)
+      const w = await mountForm()
+      await fillAndVerify(w)
+      await submit(w)
 
-      const success = wrapper.find('[role="status"].notice--success')
+      const success = w.find('[role="status"].notice--success')
       expect(success.text()).toContain('Thanks! We will reply soon.')
       expect(success.find('a[href="tel:+15550100100"]').exists()).toBe(true)
     })
 
+    it('resets Turnstile after a successful send (tokens are single-use)', async () => {
+      const w = await mountForm()
+      await fillAndVerify(w)
+      await submit(w)
+      expect(window.turnstile.reset).toHaveBeenCalledWith('widget-1')
+      expect(w.vm.turnstileToken).toBe('')
+    })
+
     it('shows the button state while sending', async () => {
       let resolveSend
-      emailjs.send.mockReturnValue(new Promise(resolve => { resolveSend = resolve }))
-      const wrapper = mountForm()
-      await fillAndTick(wrapper)
-      await wrapper.find('form').trigger('submit')
-      await wrapper.vm.$nextTick()
+      global.fetch.mockReturnValue(new Promise(resolve => { resolveSend = resolve }))
+      const w = await mountForm()
+      await fillAndVerify(w)
+      await w.find('form').trigger('submit')
+      await w.vm.$nextTick()
 
-      const button = wrapper.find('button[type="submit"]')
+      const button = w.find('button[type="submit"]')
       expect(button.text()).toContain('Sending')
       expect(button.attributes('disabled')).toBe('disabled')
-      resolveSend({ status: 200 })
+      resolveSend(reply(200, { ok: true }))
       await flushPromises()
     })
 
-    it('shows an error with the phone number when sending fails, and resets reCAPTCHA', async () => {
-      emailjs.send.mockRejectedValue({ status: 500 })
-      jest.spyOn(console, 'error').mockImplementation(() => {})
-      const wrapper = mountForm()
-      await fillAndTick(wrapper)
-      await submit(wrapper)
+    it("shows the Worker's error text, with its phone number as a link, and resets Turnstile", async () => {
+      global.fetch.mockResolvedValue(reply(502, {
+        ok: false,
+        error: "We couldn't send your request right now. Please call or text (555) 010-0100."
+      }))
+      const w = await mountForm()
+      await fillAndVerify(w)
+      await submit(w)
 
-      const error = wrapper.find('[role="alert"].notice--error')
-      expect(error.text()).toContain('(555) 010-0100')
+      const error = w.find('[role="alert"].notice--error')
+      expect(error.text().replace(/\s+/g, ' ')).toBe("We couldn't send your request right now. Please call or text (555) 010-0100.")
+      expect(error.find('a[href="tel:+15550100100"]').text()).toBe('(555) 010-0100')
+      expect(window.turnstile.reset).toHaveBeenCalledWith('widget-1')
+      expect(w.find('.notice--success').exists()).toBe(false)
+    })
+
+    it("shows the Worker's error text as written when it has no phone number", async () => {
+      global.fetch.mockResolvedValue(reply(400, { ok: false, error: 'Please enter your name and a phone number or email.' }))
+      const w = await mountForm()
+      await fillAndVerify(w)
+      await submit(w)
+
+      const error = w.find('.notice--error')
+      expect(error.text()).toBe('Please enter your name and a phone number or email.')
+      expect(error.find('a').exists()).toBe(false)
+    })
+
+    it('shows the call-or-text message when the request never reaches the Worker', async () => {
+      global.fetch.mockRejectedValue(new TypeError('Failed to fetch'))
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+      const w = await mountForm()
+      await fillAndVerify(w)
+      await submit(w)
+
+      const error = w.find('.notice--error')
+      expect(error.text().replace(/\s+/g, ' ')).toBe("We couldn't send that. Please call or text (555) 010-0100.")
       expect(error.find('a[href="tel:+15550100100"]').exists()).toBe(true)
-      expect(recaptchaReset).toHaveBeenCalled()
+      expect(window.turnstile.reset).toHaveBeenCalled()
+    })
+
+    it('shows the call-or-text message for a reply that is not JSON', async () => {
+      global.fetch.mockResolvedValue(reply(500))
+      const w = await mountForm()
+      await fillAndVerify(w)
+      await submit(w)
+      expect(w.find('.notice--error').text()).toContain("We couldn't send that.")
+    })
+
+    it('says "call" when the business takes no texts', async () => {
+      global.fetch.mockRejectedValue(new TypeError('Failed to fetch'))
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+      const w = await mountForm(makeSite({ smsHref: null }))
+      await fillAndVerify(w)
+      await submit(w)
+      expect(w.find('.notice--error').text().replace(/\s+/g, ' ')).toBe("We couldn't send that. Please call (555) 010-0100.")
     })
 
     it('does not send when required fields are missing', async () => {
-      const wrapper = mountForm()
-      await fillAndTick(wrapper, { name: '', city: '' })
-      await submit(wrapper)
-      expect(emailjs.send).not.toHaveBeenCalled()
+      const w = await mountForm()
+      await fillAndVerify(w, { name: '', city: '' })
+      await submit(w)
+      expect(global.fetch).not.toHaveBeenCalled()
     })
 
     it('requires an email only when Email is the preferred contact method', async () => {
-      const wrapper = mountForm()
-      await fillAndTick(wrapper, { contactMethod: 'Email', email: '' })
-      await submit(wrapper)
-      expect(emailjs.send).not.toHaveBeenCalled()
+      const w = await mountForm()
+      await fillAndVerify(w, { contactMethod: 'Email', email: '' })
+      await submit(w)
+      expect(global.fetch).not.toHaveBeenCalled()
 
-      await fillAndTick(wrapper, { contactMethod: 'Call', email: '' })
-      await submit(wrapper)
-      expect(emailjs.send).toHaveBeenCalled()
+      await fillAndVerify(w, { contactMethod: 'Call', email: '' })
+      await submit(w)
+      expect(global.fetch).toHaveBeenCalled()
     })
+  })
 
-    it('asks for the reCAPTCHA tick before sending', async () => {
-      const wrapper = mountForm()
-      await wrapper.setData({ form: { ...validForm } })
-      await submit(wrapper)
-
-      expect(emailjs.send).not.toHaveBeenCalled()
-      expect(wrapper.text()).toContain('Please tick "I\'m not a robot"')
-    })
-
-    it('silently drops submissions with the honeypot filled (bots), but looks successful', async () => {
-      const wrapper = mountForm()
-      await fillAndTick(wrapper, { website: 'http://spam.example' })
-      await submit(wrapper)
-
-      expect(emailjs.send).not.toHaveBeenCalled()
-      expect(wrapper.find('.notice--success').exists()).toBe(true)
-    })
-
-    it('hides the honeypot from people and screen readers', () => {
-      const honeypot = mountForm().find('.hp')
+  describe('honeypot', () => {
+    it('is a real website_url input, off screen, out of the tab order and hidden from screen readers', async () => {
+      const w = await mountForm()
+      const honeypot = w.find('.hp')
       expect(honeypot.attributes('aria-hidden')).toBe('true')
-      expect(honeypot.find('input').attributes('tabindex')).toBe('-1')
+      const input = honeypot.find('input[name="website_url"]')
+      expect(input.exists()).toBe(true)
+      expect(input.attributes('tabindex')).toBe('-1')
+      expect(input.attributes('autocomplete')).toBe('off')
+      // Off screen with CSS, not display:none (some bots skip hidden fields)
+      expect(honeypot.attributes('style')).toBeUndefined()
+      expect(input.attributes('type')).toBe('text')
+    })
+
+    it('sends its value, so the Worker can drop the request', async () => {
+      const w = await mountForm()
+      await fillAndVerify(w, { website: 'http://spam.example' })
+      await submit(w)
+      expect(sentBody().website_url).toBe('http://spam.example')
     })
   })
 
   describe("photoMode 'off'", () => {
-    it('shows no photo option at all', () => {
-      const wrapper = mountForm()
-      expect(wrapper.find('photopicker-stub').exists()).toBe(false)
-      expect(wrapper.find('.sms-photos').exists()).toBe(false)
+    it('shows no photo option at all', async () => {
+      expect((await mountForm()).find('.sms-photos').exists()).toBe(false)
     })
   })
 
   describe("photoMode 'sms'", () => {
     const smsSite = () => makeSite({ quoteForm: { photoMode: 'sms', smsPhotoBody: 'Photos for my quote:' } })
 
-    it('shows a Text photos button with a pre-filled message and no file input', () => {
-      const wrapper = mountForm(smsSite())
-      const link = wrapper.find('.sms-photos a')
+    it('shows a Text photos button with a pre-filled message and no file input', async () => {
+      const w = await mountForm(smsSite())
+      const link = w.find('.sms-photos a')
       expect(link.attributes('href')).toBe('sms:+15550100100?&body=Photos%20for%20my%20quote%3A')
       expect(link.text()).toContain('Text photos of your project')
-      expect(wrapper.find('input[type="file"]').exists()).toBe(false)
+      expect(w.find('input[type="file"]').exists()).toBe(false)
     })
 
     it('shows the Text photos button again on the success screen', async () => {
-      const wrapper = mountForm(smsSite())
-      await fillAndTick(wrapper)
-      await submit(wrapper)
-      expect(wrapper.find('.notice--success a[href^="sms:"]').exists()).toBe(true)
-    })
-  })
-
-  describe("photoMode 'emailjs'", () => {
-    const emailjsSite = overrides => makeSite({ quoteForm: { photoMode: 'emailjs', ...overrides } })
-    const photo = (name, size) => ({ name, dataUrl: 'data:image/jpeg;base64,' + 'A'.repeat(size), bytes: size, width: 10, height: 10 })
-
-    it('shows the photo picker', () => {
-      expect(mountForm(emailjsSite()).find('photopicker-stub').exists()).toBe(true)
-    })
-
-    it('attaches the photos as photo_1..photo_N', async () => {
-      const wrapper = mountForm(emailjsSite())
-      await fillAndTick(wrapper)
-      await wrapper.setData({ photos: [photo('a.jpg', 100), photo('b.jpg', 100)] })
-      await submit(wrapper)
-
-      const params = emailjs.send.mock.calls[0][2]
-      expect(params.photo_count).toBe('2')
-      expect(params.photo_1).toMatch(/^data:image\/jpeg;base64,/)
-      expect(params.photo_2).toBeDefined()
-      expect(params.photo_3).toBeUndefined()
-    })
-
-    it('refuses to send over the size limit, with a friendly message offering to text instead', async () => {
-      const wrapper = mountForm(emailjsSite({ maxRequestBytes: 5000 }))
-      await fillAndTick(wrapper)
-      await wrapper.setData({ photos: [photo('big.jpg', 6000)] })
-      await submit(wrapper)
-
-      expect(emailjs.send).not.toHaveBeenCalled()
-      const error = wrapper.find('.notice--error').text()
-      expect(error).toContain('Too many or too large photos')
-      expect(error).toContain('text them to us at (555) 010-0100')
-    })
-  })
-
-  describe('preview site without EmailJS keys', () => {
-    // Marker built from pieces, like the real config's unfinished values
-    const unfinished = ['TO', 'DO EmailJS service ID'].join('')
-    const previewSite = overrides => makeSite({
-      launchReady: false,
-      quoteForm: { emailjsServiceId: unfinished },
-      ...overrides
-    })
-    const noticeText = wrapper => wrapper.find('.notice--info .notice__text').text().replace(/\s+/g, ' ')
-    const submitButton = wrapper => wrapper.find('button[type="submit"]')
-
-    it('shows the coming-soon notice with Call and Text buttons before any interaction', () => {
-      // Mounted only: nothing typed, nothing submitted
-      const wrapper = mountForm(previewSite())
-      const notice = wrapper.find('.notice--info')
-
-      expect(notice.exists()).toBe(true)
-      expect(noticeText(wrapper)).toBe(
-        "Online quotes are coming soon — call or text (555) 010-0100 and we'll get right back to you."
-      )
-      expect(notice.attributes('role')).toBe('status')
-      // At the top of the form: before the first field
-      const form = wrapper.find('form').element
-      expect(form.firstElementChild.classList.contains('notice--info')).toBe(true)
-
-      const call = notice.find('a.btn[href="tel:+15550100100"]')
-      expect(call.exists()).toBe(true)
-      expect(call.text()).toContain('Call (555) 010-0100')
-      const text = notice.find('a.btn[href^="sms:"]')
-      expect(text.exists()).toBe(true)
-      expect(text.text()).toContain('Text us')
-    })
-
-    it('keeps the fields visible but disables the submit button, labelled "Online quotes coming soon"', () => {
-      const wrapper = mountForm(previewSite())
-      expect(wrapper.find('form').isVisible()).toBe(true)
-      expect(wrapper.find('input[autocomplete="name"]').exists()).toBe(true)
-      expect(wrapper.find('textarea').exists()).toBe(true)
-
-      const button = submitButton(wrapper)
-      expect(button.attributes('disabled')).toBeDefined()
-      expect(button.text()).toBe('Online quotes coming soon')
-    })
-
-    it('never calls EmailJS, even if the form is submitted anyway', async () => {
-      const wrapper = mountForm(previewSite())
-      await wrapper.setData({ form: { ...validForm } })
-      await submit(wrapper)
-
-      expect(emailjs.send).not.toHaveBeenCalled()
-      expect(wrapper.find('.notice--success').exists()).toBe(false)
-      expect(wrapper.find('.notice--error').exists()).toBe(false)
-      // Focus goes to the notice that explains what to do instead
-      expect(document.activeElement).toBe(wrapper.find('.notice--info').element)
-    })
-
-    it('says "call" and offers no Text button when the business takes no texts', () => {
-      const wrapper = mountForm(previewSite({ smsHref: null }))
-      expect(noticeText(wrapper)).toContain('coming soon — call (555) 010-0100 and')
-      expect(wrapper.find('.notice--info a[href^="sms:"]').exists()).toBe(false)
-    })
-
-    it("doesn't load reCAPTCHA or ask for the tick, since nothing can be sent", async () => {
-      const wrapper = mountForm(previewSite())
-      expect(wrapper.vm.recaptchaSiteKey).toBe('')
-      await wrapper.setData({ form: { ...validForm } })
-      await submit(wrapper)
-      expect(wrapper.text()).not.toContain("I'm not a robot")
-    })
-
-    it('sends normally on a preview site once the keys are real', async () => {
-      const wrapper = mountForm(makeSite({ launchReady: false }))
-      expect(wrapper.find('.notice--info').exists()).toBe(false)
-      expect(submitButton(wrapper).attributes('disabled')).toBeUndefined()
-      expect(submitButton(wrapper).text()).toBe('Request My Free Quote')
-
-      await fillAndTick(wrapper)
-      await submit(wrapper)
-      expect(emailjs.send).toHaveBeenCalled()
+      const w = await mountForm(smsSite())
+      await fillAndVerify(w)
+      await submit(w)
+      expect(w.find('.notice--success a[href^="sms:"]').exists()).toBe(true)
     })
   })
 })
