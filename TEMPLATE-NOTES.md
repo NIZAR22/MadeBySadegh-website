@@ -11,7 +11,9 @@ Unlike the optional keys in [TEMPLATE-CHANGES.md](TEMPLATE-CHANGES.md), this is 
 - `POST quoteForm.formsEndpoint` with `Content-Type: application/json` and a flat JSON object of strings.
 - System fields:
   - `client_id`: `quoteForm.formsClientId`
-  - `started_at`: `String(Date.now())`, set in `mounted()` and reset after each successful send. The Worker drops sends under 3 seconds.
+  - `started_at`: `String(Date.now())`, set in `mounted()` and reset after each successful send. Kept for Workers older than `elapsed_ms`.
+  - `elapsed_ms`: whole milliseconds since the form appeared, from `performance.now()` (`readyAt`), so a wrong computer clock can't make a real visitor look too fast. The Worker drops sends under 3 seconds.
+- Errors: `visitorError()` in `utils/quotePayload.js` shows the Worker's message only for `{ validation: true }`; everything else shows `networkErrorMessage`. Sends time out after 20 seconds.
   - `website_url`: the honeypot, a real `<input name="website_url">` positioned off screen (not `display:none`), with `tabindex="-1"`, `autocomplete="off"` and `aria-hidden` on its wrapper. Its value is sent as typed; the Worker drops the request if it isn't empty. (The old form skipped the send in the browser instead.)
   - `cf-turnstile-response`: the Turnstile token.
 - Customer fields: `name`, `phone`, `email`, `preferred_contact`, `city`, `address`, `project_type`, `project_size`, `timeline`, `message`. Multi-select values are joined with `", "`. Built by `quotePayload()` in `src/utils/quotePayload.js` from `QUOTE_FIELDS`.

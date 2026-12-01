@@ -1,4 +1,4 @@
-import { QUOTE_FIELDS, emptyQuoteForm, fieldString, quotePayload } from '@/utils/quotePayload'
+import { QUOTE_FIELDS, emptyQuoteForm, fieldString, quotePayload, elapsedMs, visitorError } from '@/utils/quotePayload'
 
 const filledForm = {
   ...emptyQuoteForm(),
@@ -14,7 +14,7 @@ const filledForm = {
   message: 'Need a site\nwith a form'
 }
 
-const system = { clientId: 'test-client', startedAt: 1700000000000, token: 'tok-1' }
+const system = { clientId: 'test-client', startedAt: 1700000000000, elapsedMs: 12345.6, token: 'tok-1' }
 
 describe('emptyQuoteForm', () => {
   it('has every field empty, Call preselected, and an empty honeypot', () => {
@@ -46,6 +46,7 @@ describe('quotePayload', () => {
     expect(body).toEqual({
       client_id: 'test-client',
       started_at: '1700000000000',
+      elapsed_ms: '12346',
       website_url: '',
       'cf-turnstile-response': 'tok-1',
       name: 'Test User',
@@ -76,5 +77,30 @@ describe('quotePayload', () => {
     ;['from_name', 'reply_to', 'user_email', 'phone_number'].forEach(name => {
       expect(body).not.toHaveProperty(name)
     })
+  })
+})
+
+describe('elapsedMs', () => {
+  it('is whole, non-negative milliseconds', () => {
+    expect(elapsedMs(3250.7)).toBe(3251)
+    expect(elapsedMs(-20)).toBe(0)
+    expect(elapsedMs(undefined)).toBe(0)
+    expect(elapsedMs(NaN)).toBe(0)
+  })
+})
+
+describe('visitorError', () => {
+  const SITE = "We couldn't send that. Please call or text (555) 010-0100."
+
+  it("uses the Worker's message only when the visitor can fix the problem", () => {
+    expect(visitorError({ ok: false, validation: true, error: ' Please enter your name. ' }, SITE)).toBe('Please enter your name.')
+  })
+
+  it("uses the site's own message for everything else", () => {
+    expect(visitorError({ ok: false, error: 'Origin not allowed' }, SITE)).toBe(SITE)
+    expect(visitorError({ ok: false, error: 'Server error' }, SITE)).toBe(SITE)
+    expect(visitorError({ ok: false, validation: 'true', error: 'x' }, SITE)).toBe(SITE)
+    expect(visitorError({ ok: false, validation: true, error: '  ' }, SITE)).toBe(SITE)
+    expect(visitorError(null, SITE)).toBe(SITE)
   })
 })

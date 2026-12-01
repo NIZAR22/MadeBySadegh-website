@@ -5,7 +5,14 @@
 import SITE from '@site-config'
 import { formatPhoneInput } from '@/utils/format'
 import { isFilled, photoMode, smsLink, uiText, asset } from '@/utils/site'
-import { emptyQuoteForm, quotePayload } from '@/utils/quotePayload'
+import { emptyQuoteForm, quotePayload, visitorError } from '@/utils/quotePayload'
+
+// Give up waiting for the Worker after this long (it normally answers in ~1s)
+const SEND_TIMEOUT_MS = 20000
+
+// performance.now() never jumps when the computer's clock changes, so the
+// time-trap duration is right even on a machine whose clock is wrong
+const browserClock = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now())
 
 // sessionStorage key for the optional half-filled-form draft (quoteForm.saveDraft).
 // sessionStorage, never localStorage: the draft lives only as long as this
@@ -86,8 +93,11 @@ export default {
 
       // Time trap: when the form appeared. The Worker drops sends that come
       // less than 3 seconds later (bots). Set in mounted(), reset after each
-      // successful send.
+      // successful send. readyAt is the same moment on the browser's own
+      // clock (performance.now), used for elapsed_ms; startedAt (wall clock)
+      // is kept for older Workers.
       startedAt: 0,
+      readyAt: 0,
 
       // Turnstile: the token is single-use, so the widget is reset after
       // every send, success or failure
@@ -269,6 +279,7 @@ export default {
 
   mounted () {
     this.startedAt = Date.now()
+    this.readyAt = browserClock()
     this.setupTurnstile()
   },
 
@@ -406,13 +417,15 @@ export default {
       return quotePayload(this.form, {
         clientId: this.q.formsClientId,
         startedAt: this.startedAt,
+        elapsedMs: browserClock() - this.readyAt,
         token: this.turnstileToken
       })
     },
 
     /**
-     * Shows the error state; the message is the Worker's own wording
-     * (written for visitors) or the network-failure message
+     * Shows the error state; the message comes from visitorError(): the
+     * Worker's wording only for problems the visitor can fix, otherwise the
+     * site's own call-or-text message
      * @param {string} message
      */
     showError (message) {
@@ -449,11 +462,14 @@ export default {
       this.errorMessage = ''
       let response
       let data = null
+      const controller = typeof AbortController === 'function' ? new AbortController() : null
+      const timer = controller ? setTimeout(() => controller.abort(), SEND_TIMEOUT_MS) : null
       try {
         response = await fetch(this.q.formsEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(this.payload())
+          body: JSON.stringify(this.payload()),
+          signal: controller ? controller.signal : undefined
         })
         try {
           data = await response.json()
@@ -461,12 +477,15 @@ export default {
           data = null
         }
       } catch (error) {
-        // Never reached the Worker: offline, blocked or a DNS problem
+        // Never reached the Worker or no answer in time: offline, blocked,
+        // a DNS problem or the timeout above
         /* eslint-disable-next-line no-console */
         console.error('Form send failed:', error)
         this.resetTurnstile()
         this.showError(this.networkErrorMessage)
         return
+      } finally {
+        if (timer) clearTimeout(timer)
       }
 
       this.resetTurnstile()
@@ -474,10 +493,10 @@ export default {
         this.finishSuccess()
         return
       }
-      // The Worker's error text is written for the visitor; anything else
-      // (an HTML error page, an empty body) gets the call-or-text message
-      const workerError = data && typeof data.error === 'string' ? data.error.trim() : ''
-      this.showError(workerError || this.networkErrorMessage)
+      // Only a problem the visitor can fix shows the Worker's text; origin
+      // not allowed, server errors and non-JSON replies get the site's own
+      // call-or-text message
+      this.showError(visitorError(data, this.networkErrorMessage))
     },
 
     /**
@@ -489,6 +508,7 @@ export default {
       this.detailsOpen = false
       // A new request starts a new time-trap clock
       this.startedAt = Date.now()
+      this.readyAt = browserClock()
       // Sent: nothing to restore any more (the watcher above re-saves the
       // empty form first, so the stored copy is removed after it)
       this.$nextTick(() => this.clearDraft())
