@@ -167,6 +167,7 @@ describe('QuoteForm.vue', () => {
       expect(body).toEqual({
         client_id: 'test-client',
         started_at: String(MOUNTED_AT),
+        elapsed_ms: expect.stringMatching(/^\d+$/),
         website_url: '',
         'cf-turnstile-response': 'token-123',
         name: 'Test User',
@@ -192,6 +193,27 @@ describe('QuoteForm.vue', () => {
       await submit(w)
       expect(sentBody().started_at).toBe(String(MOUNTED_AT))
       expect(w.vm.startedAt).toBe(MOUNTED_AT + 60000)
+    })
+
+    it("sends elapsed_ms from the browser's own clock, whatever the wall clock says", async () => {
+      const perf = jest.spyOn(performance, 'now').mockReturnValue(1000)
+      const w = await mountForm()
+      // Wall clock jumps backwards (e.g. corrected); 8.25 s really passed
+      Date.now.mockReturnValue(MOUNTED_AT - 300000)
+      perf.mockReturnValue(9250.6)
+      await fillAndVerify(w)
+      await submit(w)
+      expect(sentBody().elapsed_ms).toBe('8251')
+      // A second request is timed from the successful send
+      expect(w.vm.readyAt).toBe(9250.6)
+    })
+
+    it('can give up on a slow Worker (the request carries an abort signal)', async () => {
+      const w = await mountForm()
+      await fillAndVerify(w)
+      await submit(w)
+      const [, options] = global.fetch.mock.calls[0]
+      expect(options.signal).toBeInstanceOf(AbortSignal)
     })
 
     it('shows the success message with the phone number as a backup', async () => {
@@ -227,24 +249,31 @@ describe('QuoteForm.vue', () => {
       await flushPromises()
     })
 
-    it("shows the Worker's error text, with its phone number as a link, and resets Turnstile", async () => {
-      global.fetch.mockResolvedValue(reply(502, {
-        ok: false,
-        error: "We couldn't send your request right now. Please call or text (555) 010-0100."
-      }))
-      const w = await mountForm()
-      await fillAndVerify(w)
-      await submit(w)
+    it("shows the site's own call-or-text message for a Worker error the visitor can't fix, and resets Turnstile", async () => {
+      const failures = [
+        reply(502, { ok: false, error: "We couldn't send your request right now. Please call or text (555) 999-0000." }),
+        reply(403, { ok: false, error: 'Origin not allowed' }),
+        reply(500, { ok: false, error: 'Server error' }),
+        reply(404, { ok: false, error: 'Unknown form' })
+      ]
+      for (const failure of failures) {
+        global.fetch.mockResolvedValue(failure)
+        const w = await mountForm()
+        await fillAndVerify(w)
+        await submit(w)
 
-      const error = w.find('[role="alert"].notice--error')
-      expect(error.text().replace(/\s+/g, ' ')).toBe("We couldn't send your request right now. Please call or text (555) 010-0100.")
-      expect(error.find('a[href="tel:+15550100100"]').text()).toBe('(555) 010-0100')
-      expect(window.turnstile.reset).toHaveBeenCalledWith('widget-1')
-      expect(w.find('.notice--success').exists()).toBe(false)
+        const error = w.find('[role="alert"].notice--error')
+        expect(error.text().replace(/\s+/g, ' ')).toBe("We couldn't send that. Please call or text (555) 010-0100.")
+        expect(error.find('a[href="tel:+15550100100"]').text()).toBe('(555) 010-0100')
+        expect(window.turnstile.reset).toHaveBeenCalledWith('widget-1')
+        expect(w.find('.notice--success').exists()).toBe(false)
+        wrapper.destroy()
+        wrapper = null
+      }
     })
 
-    it("shows the Worker's error text as written when it has no phone number", async () => {
-      global.fetch.mockResolvedValue(reply(400, { ok: false, error: 'Please enter your name and a phone number or email.' }))
+    it("shows the Worker's text as written for a problem the visitor can fix", async () => {
+      global.fetch.mockResolvedValue(reply(400, { ok: false, validation: true, error: 'Please enter your name and a phone number or email.' }))
       const w = await mountForm()
       await fillAndVerify(w)
       await submit(w)

@@ -35,12 +35,13 @@ A `POST` with `Content-Type: application/json` and a flat JSON object of strings
 | Field | What it is |
 |---|---|
 | `client_id` | `formsClientId` |
-| `started_at` | when the form appeared (`Date.now()`), reset after each successful send. The Worker drops sends under 3 seconds (bots). |
+| `started_at` | when the form appeared (`Date.now()`), reset after each successful send. Only used by Workers older than `elapsed_ms`. |
+| `elapsed_ms` | how long the form was open, in whole milliseconds, timed with `performance.now()` so a wrong computer clock doesn't matter. The Worker drops sends under 3 seconds (bots). |
 | `website_url` | the honeypot: a real input, off screen, that people never see. The Worker drops the request if it isn't empty. |
 | `cf-turnstile-response` | the Turnstile token. Single use: the widget is reset after every send. |
 | `name`, `phone`, `email`, `preferred_contact`, `city`, `address`, `project_type`, `project_size`, `timeline`, `message` | the customer's answers. The Worker lists every filled one in the lead email, labelled from its name. |
 
-The Worker answers `200 { "ok": true }` on success. Otherwise it answers `{ "ok": false, "error": "..." }`, and the form shows that error text (it's written for visitors). If the request never reaches the Worker, the form says "We couldn't send that. Please call or text [phone]."
+The Worker answers `200 { "ok": true }` on success. Otherwise it answers `{ "ok": false, "error": "..." }`. The form shows that text only when the Worker adds `"validation": true` (a problem the visitor can fix, like a missing name). For anything else (origin not allowed, server error, a reply that isn't JSON, no reply within 20 seconds, no connection) the form says "We couldn't send that. Please call or text [phone]."
 
 Turnstile loads from `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit` and is drawn by `turnstile.render()` when the form mounts. Local development (`npm run serve`) uses Cloudflare's public test key, so the widget works on `localhost`. The Worker only accepts the client's own domains, so real sends are tested on the live site.
 

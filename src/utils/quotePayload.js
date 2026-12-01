@@ -31,6 +31,10 @@ export const QUOTE_FIELDS = [
 // Field names the Worker reads for its spam checks (mbs-forms src/spam.js)
 export const CLIENT_FIELD = 'client_id'
 export const STARTED_FIELD = 'started_at'
+// How long the form was open, timed in the browser (performance.now), so a
+// wrong computer clock can't make a real visitor look "too fast". started_at
+// is still sent for Workers older than this field.
+export const ELAPSED_FIELD = 'elapsed_ms'
 export const HONEYPOT_FIELD = 'website_url'
 export const TURNSTILE_FIELD = 'cf-turnstile-response'
 
@@ -62,7 +66,7 @@ export function fieldString (value) {
  * The JSON body for POST /submit: the system fields the Worker's spam
  * checks need, then every customer field.
  * @param {object} form - QuoteForm's form data
- * @param {{ clientId: string, startedAt: number|string, token: string }} system
+ * @param {{ clientId: string, startedAt: number|string, elapsedMs: number, token: string }} system
  * @param {Array} [fields] - field list, QUOTE_FIELDS by default
  * @returns {Object<string, string>}
  */
@@ -70,6 +74,7 @@ export function quotePayload (form, system, fields = QUOTE_FIELDS) {
   const body = {
     [CLIENT_FIELD]: fieldString(system.clientId),
     [STARTED_FIELD]: String(system.startedAt),
+    [ELAPSED_FIELD]: String(elapsedMs(system.elapsedMs)),
     // Sent as typed: the Worker drops the request when it isn't empty
     [HONEYPOT_FIELD]: form.website === undefined || form.website === null ? '' : String(form.website),
     [TURNSTILE_FIELD]: fieldString(system.token)
@@ -78,4 +83,32 @@ export function quotePayload (form, system, fields = QUOTE_FIELDS) {
     body[field.name] = fieldString(form[field.key])
   })
   return body
+}
+
+/**
+ * Whole, non-negative milliseconds (performance.now() differences have
+ * fractions, and a missing value counts as 0)
+ * @param {number} ms
+ * @returns {number}
+ */
+export function elapsedMs (ms) {
+  const n = Number(ms)
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : 0
+}
+
+/**
+ * The error text to show after a failed send. The Worker's own message only
+ * when it marks the problem as one the visitor can fix ({ validation: true },
+ * e.g. a missing name); for everything else (origin not allowed, server
+ * error, a reply that isn't JSON, no reply at all) the site's own
+ * call-or-text message, which names the right phone number.
+ * @param {object|null} data - the Worker's JSON reply, or null
+ * @param {string} fallback - the site's own message
+ * @returns {string}
+ */
+export function visitorError (data, fallback) {
+  if (data && data.validation === true && typeof data.error === 'string' && data.error.trim()) {
+    return data.error.trim()
+  }
+  return fallback
 }
